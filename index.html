@@ -89,7 +89,7 @@ textarea.clinical-input{width:100%;height:65px;background:var(--bg-dark);border:
 .toast.show{opacity:1;transform:translateY(0)}
 .modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.65);display:none;align-items:center;justify-content:center;z-index:40;padding:16px}
 .modal-backdrop.open{display:flex}
-.modal-card{background:var(--bg-card);border:1px solid var(--border);border-radius:8px;padding:16px;width:100%;max-width:440px;display:flex;flex-direction:column;gap:10px}
+.modal-card{background:var(--bg-card);border:1px solid var(--border);border-radius:8px;padding:16px;width:100%;max-width:450px;display:flex;flex-direction:column;gap:10px}
 .modal-card h3{font-size:.95rem;color:#f8fafc}
 .help-note{font-size:.72rem;color:var(--text-muted);line-height:1.35}
 @media(max-width:1024px){
@@ -104,11 +104,11 @@ textarea.clinical-input{width:100%;height:65px;background:var(--bg-dark);border:
 <header>
   <h1>
     <span>Pediatric Psych Huddle Tracker</span>
-    <span class="version-pill">v4.6-GITHUB</span>
+    <span class="version-pill">v4.8-TIMED-QUEUE</span>
   </h1>
   <div class="header-controls">
     <span id="censusBadge" class="header-badge">Census: 0</span>
-    <span id="syncPill" class="gh-status-pill dirty" title="Click to configure GitHub repository sync">GitHub: Not Connected</span>
+    <span id="syncPill" class="gh-status-pill dirty" title="Click to configure GitHub Queue & Local Safety Net">Local Buffer • GitHub Off</span>
     <button class="btn btn-sm btn-secondary" id="btnGhConfig">GitHub Sync</button>
     <button class="btn btn-sm btn-success" id="btnGhPushNow" disabled>Push Now</button>
     <button class="btn btn-sm btn-secondary" id="btnExportAll">Copy Shift Report</button>
@@ -203,7 +203,7 @@ textarea.clinical-input{width:100%;height:65px;background:var(--bg-dark);border:
       <div class="section-card">
         <div class="section-title">
           <span>Custom Clinical Lexicon Entry</span>
-          <span style="font-size:.68rem;font-weight:400">Syncs to GitHub JSON</span>
+          <span style="font-size:.68rem;font-weight:400">Buffered locally &amp; pushed to GitHub</span>
         </div>
         <div class="input-inline-row" style="flex-wrap:wrap">
           <select id="lexiconNewCat" style="max-width:160px">
@@ -282,7 +282,7 @@ textarea.clinical-input{width:100%;height:65px;background:var(--bg-dark);border:
     <textarea class="note-editor" id="noteEditor" spellcheck="true" aria-label="Editable Clinical Note"></textarea>
     <div class="edit-status-bar">
       <span id="noteModeLabel">Auto-synced with assessment form</span>
-      <span>Zero local storage • GitHub Cloud Sync</span>
+      <span id="localExpiryLabel">Safety net: Standby</span>
     </div>
   </section>
 </div>
@@ -318,11 +318,11 @@ textarea.clinical-input{width:100%;height:65px;background:var(--bg-dark);border:
   </div>
 </div>
 
-<!-- GITHUB REPOSITORY SYNC MODAL -->
+<!-- GITHUB REPOSITORY SYNC & TIMED QUEUE MODAL -->
 <div class="modal-backdrop" id="ghModal">
   <div class="modal-card">
-    <h3>GitHub Repository Sync (No Local Storage)</h3>
-    <p class="help-note">Data is kept strictly in memory and committed directly to your private GitHub repository via the GitHub Contents API. Credentials are never written to disk.</p>
+    <h3>GitHub Timed Sync Queue &amp; Local Safety Net</h3>
+    <p class="help-note">Every change is saved immediately to your local safety-net buffer, held in the sync queue for your chosen delay window so edits batch cleanly, and then automatically pushed to GitHub. Click <strong>Push Now</strong> in the top bar at any time for an immediate manual commit.</p>
     <div class="input-inline-row">
       <input type="text" id="ghOwner" placeholder="Owner / Username">
       <input type="text" id="ghRepo" placeholder="Repository Name">
@@ -331,17 +331,39 @@ textarea.clinical-input{width:100%;height:65px;background:var(--bg-dark);border:
       <input type="text" id="ghPath" placeholder="File Path (e.g., data/huddle-census.json)" value="data/huddle-census.json">
       <input type="text" id="ghBranch" placeholder="Branch (e.g., main)" value="main" style="max-width:110px">
     </div>
-    <input type="password" id="ghToken" class="search-box" style="margin:0" placeholder="GitHub Personal Access Token (repo contents: write)">
+    <input type="password" id="ghToken" class="search-box" style="margin:0" placeholder="GitHub Personal Access Token (Contents: Read & Write)">
+    <div class="input-inline-row">
+      <label class="form-label" style="flex:1">Auto-Push Queue Hold Time:</label>
+      <select id="queueHoldSelect" style="max-width:195px">
+        <option value="15">15 Seconds (Rapid)</option>
+        <option value="60" selected>1 Minute (Recommended)</option>
+        <option value="180">3 Minutes</option>
+        <option value="300">5 Minutes</option>
+        <option value="600">10 Minutes</option>
+      </select>
+    </div>
+    <div class="input-inline-row">
+      <label class="form-label" style="flex:1">Local Safety-Net Retention:</label>
+      <select id="localTtlSelect" style="max-width:195px">
+        <option value="4">4 Hours (Half-Shift)</option>
+        <option value="8" selected>8 Hours (1 Shift)</option>
+        <option value="12">12 Hours (Long Shift)</option>
+        <option value="24">24 Hours (Full Day)</option>
+      </select>
+    </div>
     <label class="checkbox-item">
       <input type="checkbox" id="ghAutoSync" checked>
-      <span>Auto-push changes to GitHub (2s debounce)</span>
+      <span>Enable automatic timed queue push to GitHub</span>
     </label>
-    <div id="ghModalStatus" class="help-note" style="color:#93c5fd">Status: Disconnected</div>
+    <div id="ghModalStatus" class="help-note" style="color:#93c5fd">Status: Local Safety Net Active • GitHub Disconnected</div>
     <div style="display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap;margin-top:4px">
-      <button class="btn btn-sm btn-danger" id="btnGhDisconnect">Disconnect</button>
+      <div style="display:flex;gap:6px">
+        <button class="btn btn-sm btn-danger" id="btnPurgeLocal" title="Immediately wipe temporary local storage">Purge Local</button>
+        <button class="btn btn-sm btn-secondary" id="btnGhDisconnect">Disconnect</button>
+      </div>
       <div style="display:flex;gap:6px">
         <button class="btn btn-sm btn-secondary" id="btnCancelGh">Close</button>
-        <button class="btn btn-sm btn-primary" id="btnGhPull">Pull from Repo</button>
+        <button class="btn btn-sm btn-primary" id="btnGhPull">Pull Repo</button>
         <button class="btn btn-sm btn-success" id="btnGhConnectPush">Connect &amp; Push</button>
       </div>
     </div>
@@ -354,6 +376,8 @@ textarea.clinical-input{width:100%;height:65px;background:var(--bg-dark);border:
 (() => {
   'use strict';
 
+  const BUFFER_KEY = 'peds_psych_huddle_safetynet_v4_8';
+  const GH_META_KEY = 'peds_psych_gh_meta_v4_8';
   const UNITS = ['600', '700', '800', '900'];
 
   const LEXICOMP_DB = [
@@ -461,8 +485,7 @@ textarea.clinical-input{width:100%;height:65px;background:var(--bg-dark);border:
     customNote: null
   });
 
-  // In-memory state only (zero localStorage / sessionStorage writes)
-  let state = {
+  const buildDefaultState = () => ({
     patients: [
       defaultPatient('p1', 'A.M.', '600', '601A', 14, 'Q15', 'MDD, Generalized Anxiety', [
         { name: 'Fluoxetine (Prozac)', regimen: 'Scheduled AM' },
@@ -485,20 +508,29 @@ textarea.clinical-input{width:100%;height:65px;background:var(--bg-dark);border:
     noteFormat: 'SOAP',
     cardOrder: ['acuity', 'mse', 'plan'],
     lexicon: [...DEFAULT_LEXICON]
-  };
+  });
 
-  // In-memory GitHub repository connection state
+  let state = buildDefaultState();
+
+  // Hybrid GitHub Timed Queue + Local Safety Net state
   const gh = {
     owner: '',
     repo: '',
     path: 'data/huddle-census.json',
     branch: 'main',
-    token: '',
+    token: '', // Kept strictly in memory (never written to localStorage)
     sha: null,
     autoSync: true,
+    holdSeconds: 60,
+    ttlHours: 8,
     connected: false,
     syncing: false,
-    timer: null
+    dirty: false,
+    queuedAt: null,
+    pushDueAt: null,
+    expiresAt: null,
+    timer: null,
+    countdownInterval: null
   };
 
   let modalMode = 'add';
@@ -514,13 +546,170 @@ textarea.clinical-input{width:100%;height:65px;background:var(--bg-dark);border:
     t._timer = setTimeout(() => t.classList.remove('show'), 2200);
   }
 
-  function setGhStatus(text, cls) {
+  function formatCountdown(ms) {
+    const totalSec = Math.max(0, Math.ceil(ms / 1000));
+    const m = Math.floor(totalSec / 60);
+    const s = totalSec % 60;
+    return m > 0 ? `${m}m ${String(s).padStart(2, '0')}s` : `${s}s`;
+  }
+
+  function updateStatusUI(customMsg, clsOverride) {
     const pill = $('#syncPill');
-    pill.textContent = text;
-    pill.className = `gh-status-pill ${cls}`;
-    $('#ghModalStatus').textContent = `Status: ${text}`;
+    const expLabel = $('#localExpiryLabel');
+
+    if (gh.expiresAt) {
+      const remMins = Math.max(0, Math.round((gh.expiresAt - Date.now()) / 60000));
+      const hrs = Math.floor(remMins / 60);
+      const mins = remMins % 60;
+      expLabel.textContent = remMins > 0
+        ? `Safety net expires in ${hrs}h ${mins}m`
+        : 'Safety net expired';
+    } else {
+      expLabel.textContent = 'Safety net: Standby';
+    }
+
+    if (customMsg) {
+      pill.textContent = customMsg;
+      pill.className = `gh-status-pill ${clsOverride || 'dirty'}`;
+      $('#ghModalStatus').textContent = `Status: ${customMsg}`;
+    } else if (gh.connected && !gh.dirty) {
+      const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      const msg = `Synced to GitHub (${timeStr})`;
+      pill.textContent = msg;
+      pill.className = 'gh-status-pill synced';
+      $('#ghModalStatus').textContent = `Status: ${msg}`;
+    } else if (gh.connected && gh.dirty && gh.autoSync && gh.pushDueAt) {
+      const remMs = Math.max(0, gh.pushDueAt - Date.now());
+      const msg = `Queued (${formatCountdown(remMs)}) • Safe Locally`;
+      pill.textContent = msg;
+      pill.className = 'gh-status-pill dirty';
+      $('#ghModalStatus').textContent = `Status: ${msg}`;
+    } else if (gh.connected && gh.dirty) {
+      const msg = 'Buffered Locally • Ready for Manual Push';
+      pill.textContent = msg;
+      pill.className = 'gh-status-pill dirty';
+      $('#ghModalStatus').textContent = `Status: ${msg}`;
+    } else {
+      const msg = gh.dirty ? 'Buffered Locally (Connect GitHub to Push)' : 'Local Safety Net Ready';
+      pill.textContent = msg;
+      pill.className = 'gh-status-pill dirty';
+      $('#ghModalStatus').textContent = `Status: ${msg}`;
+    }
+
     $('#btnGhPushNow').disabled = !gh.connected || gh.syncing;
   }
+
+  function startQueueCountdown() {
+    clearInterval(gh.countdownInterval);
+    gh.countdownInterval = setInterval(() => {
+      if (!gh.pushDueAt || !gh.dirty) {
+        clearInterval(gh.countdownInterval);
+        gh.countdownInterval = null;
+        return;
+      }
+      updateStatusUI();
+    }, 1000);
+  }
+
+  // Save non-secret GitHub repo metadata & timing preferences (never saves PAT token)
+  function saveGhMeta() {
+    try {
+      localStorage.setItem(GH_META_KEY, JSON.stringify({
+        owner: gh.owner,
+        repo: gh.repo,
+        path: gh.path,
+        branch: gh.branch,
+        autoSync: gh.autoSync,
+        holdSeconds: gh.holdSeconds,
+        ttlHours: gh.ttlHours
+      }));
+    } catch (_) {}
+  }
+
+  function loadGhMeta() {
+    try {
+      const raw = localStorage.getItem(GH_META_KEY);
+      if (!raw) return;
+      const m = JSON.parse(raw);
+      gh.owner = m.owner || '';
+      gh.repo = m.repo || '';
+      gh.path = m.path || 'data/huddle-census.json';
+      gh.branch = m.branch || 'main';
+      gh.autoSync = m.autoSync !== false;
+      gh.holdSeconds = Number(m.holdSeconds) || 60;
+      gh.ttlHours = Number(m.ttlHours) || 8;
+    } catch (_) {}
+  }
+
+  // Write temporary time-limited safety net buffer to localStorage
+  function writeLocalSafetyNet(isDirty = true) {
+    gh.dirty = isDirty;
+    gh.expiresAt = Date.now() + gh.ttlHours * 3600 * 1000;
+    try {
+      localStorage.setItem(BUFFER_KEY, JSON.stringify({
+        savedAt: Date.now(),
+        expiresAt: gh.expiresAt,
+        dirty: isDirty,
+        state
+      }));
+    } catch (_) {}
+    updateStatusUI();
+  }
+
+  function purgeLocalSafetyNet(silent = false) {
+    try {
+      localStorage.removeItem(BUFFER_KEY);
+    } catch (_) {}
+    gh.expiresAt = null;
+    gh.dirty = false;
+    gh.pushDueAt = null;
+    clearTimeout(gh.timer);
+    clearInterval(gh.countdownInterval);
+    updateStatusUI('Local Buffer Purged', 'synced');
+    if (!silent) showToast('Temporary local storage purged');
+  }
+
+  // Load safety net on startup if still within TTL window; purge immediately if expired
+  function restoreLocalSafetyNet() {
+    try {
+      const raw = localStorage.getItem(BUFFER_KEY);
+      if (!raw) return;
+      const packet = JSON.parse(raw);
+      if (!packet.expiresAt || Date.now() > packet.expiresAt) {
+        localStorage.removeItem(BUFFER_KEY);
+        return;
+      }
+      if (packet.state && Array.isArray(packet.state.patients)) {
+        state = {
+          ...state,
+          ...packet.state,
+          patients: packet.state.patients.map(p => ({ ...p, unit: UNITS.includes(p.unit) ? p.unit : '600' })),
+          lexicon: Array.isArray(packet.state.lexicon) && packet.state.lexicon.length ? packet.state.lexicon : [...DEFAULT_LEXICON]
+        };
+        gh.expiresAt = packet.expiresAt;
+        gh.dirty = Boolean(packet.dirty);
+      }
+    } catch (_) {
+      try { localStorage.removeItem(BUFFER_KEY); } catch (__) {}
+    }
+  }
+
+  // Periodic expiration check (runs every 60s)
+  setInterval(() => {
+    if (gh.expiresAt && Date.now() > gh.expiresAt) {
+      if (gh.connected && gh.dirty && !gh.syncing) {
+        pushToGitHub(true).then(ok => {
+          if (ok) purgeLocalSafetyNet(true);
+        });
+      } else if (!gh.dirty) {
+        purgeLocalSafetyNet(true);
+      } else {
+        updateStatusUI('Local Buffer Expired — Connect GitHub to Sync', 'err');
+      }
+    } else if (gh.expiresAt) {
+      updateStatusUI();
+    }
+  }, 60000);
 
   // UTF-8 safe Base64 helpers for GitHub Contents API
   function encodeBase64Utf8(str) {
@@ -548,7 +737,7 @@ textarea.clinical-input{width:100%;height:65px;background:var(--bg-dark);border:
       return false;
     }
     gh.syncing = true;
-    setGhStatus('GitHub: Pulling...', 'dirty');
+    updateStatusUI('GitHub: Pulling...', 'dirty');
 
     try {
       const res = await fetch(`${ghApiUrl()}?ref=${encodeURIComponent(gh.branch)}`, {
@@ -562,8 +751,8 @@ textarea.clinical-input{width:100%;height:65px;background:var(--bg-dark);border:
         gh.sha = null;
         gh.connected = true;
         gh.syncing = false;
-        setGhStatus('GitHub: New File Ready', 'dirty');
-        if (!silent) showToast('File not found in repo yet — ready to push');
+        updateStatusUI('GitHub: Ready for First Push', 'dirty');
+        if (!silent) showToast('Repo file not created yet — ready to push');
         return true;
       }
 
@@ -587,15 +776,15 @@ textarea.clinical-input{width:100%;height:65px;background:var(--bg-dark);border:
 
       gh.connected = true;
       gh.syncing = false;
-      const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-      setGhStatus(`GitHub: Synced ${timeStr}`, 'synced');
+      gh.pushDueAt = null;
+      writeLocalSafetyNet(false);
       renderLexiconBank();
       renderAll();
-      if (!silent) showToast('Pulled census & notes from GitHub');
+      if (!silent) showToast('Pulled latest census from GitHub');
       return true;
     } catch (err) {
       gh.syncing = false;
-      setGhStatus(`GitHub Error: ${err.message}`, 'err');
+      updateStatusUI(`GitHub Error: ${err.message}`, 'err');
       showToast(`GitHub Pull Failed: ${err.message}`);
       return false;
     }
@@ -608,11 +797,13 @@ textarea.clinical-input{width:100%;height:65px;background:var(--bg-dark);border:
     }
     if (gh.syncing) return false;
 
+    clearTimeout(gh.timer);
+    clearInterval(gh.countdownInterval);
+    gh.pushDueAt = null;
     gh.syncing = true;
-    setGhStatus('GitHub: Pushing...', 'dirty');
+    updateStatusUI('GitHub: Pushing...', 'dirty');
 
     try {
-      // Refresh latest SHA before writing if unknown so existing files overwrite cleanly
       if (!gh.sha) {
         const check = await fetch(`${ghApiUrl()}?ref=${encodeURIComponent(gh.branch)}`, {
           headers: {
@@ -659,28 +850,55 @@ textarea.clinical-input{width:100%;height:65px;background:var(--bg-dark);border:
       gh.sha = result.content?.sha || gh.sha;
       gh.connected = true;
       gh.syncing = false;
-      const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-      setGhStatus(`GitHub: Synced ${timeStr}`, 'synced');
-      if (!silent) showToast('Saved directly to GitHub');
+      gh.queuedAt = null;
+      writeLocalSafetyNet(false);
+      if (!silent) showToast('Pushed to GitHub & refreshed safety net');
       return true;
     } catch (err) {
       gh.syncing = false;
-      setGhStatus(`GitHub Error: ${err.message}`, 'err');
-      if (!silent) showToast(`GitHub Push Failed: ${err.message}`);
+      writeLocalSafetyNet(true);
+      // Re-queue automatic retry after hold window if push failed
+      if (gh.autoSync) {
+        gh.pushDueAt = Date.now() + gh.holdSeconds * 1000;
+        startQueueCountdown();
+        gh.timer = setTimeout(() => {
+          if (navigator.onLine) pushToGitHub(true);
+        }, gh.holdSeconds * 1000);
+      }
+      updateStatusUI(`Buffered Locally (Retry in ${gh.holdSeconds}s: ${err.message})`, 'err');
+      if (!silent) showToast(`Saved to local safety net — GitHub error: ${err.message}`);
       return false;
     }
   }
 
-  function queueSync() {
-    if (!gh.connected) {
-      setGhStatus('Unsaved (Click GitHub Sync)', 'dirty');
-      return;
-    }
-    setGhStatus('GitHub: Pending push...', 'dirty');
-    if (!gh.autoSync) return;
+  // Save immediately to local safety net, hold in queue for configured duration, then auto-push to GitHub
+  function persistAndSync() {
+    if (!gh.dirty) gh.queuedAt = Date.now();
+    writeLocalSafetyNet(true);
+    if (!gh.connected || !gh.autoSync) return;
+
     clearTimeout(gh.timer);
-    gh.timer = setTimeout(() => pushToGitHub(true), 2000);
+    const delayMs = gh.holdSeconds * 1000;
+    gh.pushDueAt = Date.now() + delayMs;
+    updateStatusUI();
+    startQueueCountdown();
+
+    gh.timer = setTimeout(() => {
+      if (navigator.onLine) {
+        pushToGitHub(true);
+      } else {
+        updateStatusUI('Offline — Safe in Local Buffer', 'dirty');
+      }
+    }, delayMs);
   }
+
+  // Automatically flush local buffer to GitHub when internet connectivity returns
+  window.addEventListener('online', () => {
+    if (gh.connected && gh.dirty && gh.autoSync) {
+      showToast('Back online — flushing queued safety net to GitHub...');
+      pushToGitHub(true);
+    }
+  });
 
   const getFilteredPatients = () => {
     const q = ($('#searchInput')?.value || '').trim().toLowerCase();
@@ -928,7 +1146,7 @@ textarea.clinical-input{width:100%;height:65px;background:var(--bg-dark);border:
         const idx = order.indexOf(targetId);
         order.splice(idx, 0, draggedId);
         state.cardOrder = order;
-        queueSync();
+        persistAndSync();
         buildHuddleWorkspace();
         syncFormWithPatient();
       });
@@ -1096,31 +1314,47 @@ textarea.clinical-input{width:100%;height:65px;background:var(--bg-dark);border:
     $('#patientModal').classList.add('open');
   }
 
-  // GitHub Sync Modal & Controls
-  const openGhModal = () => $('#ghModal').classList.add('open');
-  $('#btnGhConfig').addEventListener('click', openGhModal);
-  $('#syncPill').addEventListener('click', openGhModal);
-  $('#btnCancelGh').addEventListener('click', () => $('#ghModal').classList.remove('open'));
-  $('#btnGhPushNow').addEventListener('click', () => pushToGitHub(false));
+  function openGhModal() {
+    $('#ghOwner').value = gh.owner;
+    $('#ghRepo').value = gh.repo;
+    $('#ghPath').value = gh.path;
+    $('#ghBranch').value = gh.branch;
+    $('#ghAutoSync').checked = gh.autoSync;
+    $('#queueHoldSelect').value = String(gh.holdSeconds);
+    $('#localTtlSelect').value = String(gh.ttlHours);
+    $('#ghModal').classList.add('open');
+  }
 
-  $('#btnGhPull').addEventListener('click', async () => {
+  function applyGhFormInputs() {
     gh.owner = $('#ghOwner').value.trim();
     gh.repo = $('#ghRepo').value.trim();
     gh.path = $('#ghPath').value.trim() || 'data/huddle-census.json';
     gh.branch = $('#ghBranch').value.trim() || 'main';
     gh.token = $('#ghToken').value.trim();
     gh.autoSync = $('#ghAutoSync').checked;
+    gh.holdSeconds = Number($('#queueHoldSelect').value) || 60;
+    gh.ttlHours = Number($('#localTtlSelect').value) || 8;
+    saveGhMeta();
+    if (gh.expiresAt) writeLocalSafetyNet(gh.dirty);
+  }
+
+  // GitHub Sync Modal & Controls
+  $('#btnGhConfig').addEventListener('click', openGhModal);
+  $('#syncPill').addEventListener('click', openGhModal);
+  $('#btnCancelGh').addEventListener('click', () => {
+    applyGhFormInputs();
+    $('#ghModal').classList.remove('open');
+  });
+  $('#btnGhPushNow').addEventListener('click', () => pushToGitHub(false));
+
+  $('#btnGhPull').addEventListener('click', async () => {
+    applyGhFormInputs();
     const ok = await pullFromGitHub(false);
     if (ok) $('#ghModal').classList.remove('open');
   });
 
   $('#btnGhConnectPush').addEventListener('click', async () => {
-    gh.owner = $('#ghOwner').value.trim();
-    gh.repo = $('#ghRepo').value.trim();
-    gh.path = $('#ghPath').value.trim() || 'data/huddle-census.json';
-    gh.branch = $('#ghBranch').value.trim() || 'main';
-    gh.token = $('#ghToken').value.trim();
-    gh.autoSync = $('#ghAutoSync').checked;
+    applyGhFormInputs();
     gh.sha = null;
     const ok = await pushToGitHub(false);
     if (ok) $('#ghModal').classList.remove('open');
@@ -1128,12 +1362,18 @@ textarea.clinical-input{width:100%;height:65px;background:var(--bg-dark);border:
 
   $('#btnGhDisconnect').addEventListener('click', () => {
     clearTimeout(gh.timer);
+    clearInterval(gh.countdownInterval);
     gh.token = '';
     gh.sha = null;
+    gh.pushDueAt = null;
     gh.connected = false;
     $('#ghToken').value = '';
-    setGhStatus('GitHub: Disconnected', 'dirty');
-    showToast('Disconnected from GitHub');
+    updateStatusUI('GitHub Disconnected • Local Safety Net Active', 'dirty');
+    showToast('Disconnected GitHub session (token cleared)');
+  });
+
+  $('#btnPurgeLocal').addEventListener('click', () => {
+    purgeLocalSafetyNet(false);
   });
 
   // Unit Filter Tabs
@@ -1156,14 +1396,14 @@ textarea.clinical-input{width:100%;height:65px;background:var(--bg-dark);border:
     e.target.classList.add('manual-override');
     $('#btnSyncNote').classList.remove('hidden');
     $('#noteModeLabel').textContent = 'Manual edit active (click Re-Sync to regenerate from form)';
-    queueSync();
+    persistAndSync();
   });
 
   $('#btnSyncNote').addEventListener('click', () => {
     const p = getActive();
     if (!p) return;
     p.customNote = null;
-    queueSync();
+    persistAndSync();
     renderNote();
     showToast('Clinical note re-synced with form');
   });
@@ -1177,7 +1417,7 @@ textarea.clinical-input{width:100%;height:65px;background:var(--bg-dark);border:
     if (fieldBtn) {
       p[fieldBtn.dataset.field] = fieldBtn.dataset.val;
       p.customNote = null;
-      queueSync(); renderAll(); return;
+      persistAndSync(); renderAll(); return;
     }
 
     const multiBtn = e.target.closest('[data-multi]');
@@ -1187,7 +1427,7 @@ textarea.clinical-input{width:100%;height:65px;background:var(--bg-dark);border:
       p[key] = p[key] || [];
       p[key] = p[key].includes(val) ? p[key].filter(x => x !== val) : [...p[key], val];
       p.customNote = null;
-      queueSync(); renderAll(); return;
+      persistAndSync(); renderAll(); return;
     }
 
     const cssrsBtn = e.target.closest('[data-cssrs]');
@@ -1195,7 +1435,7 @@ textarea.clinical-input{width:100%;height:65px;background:var(--bg-dark);border:
       p.cssrs = p.cssrs || {};
       p.cssrs[cssrsBtn.dataset.cssrs] = cssrsBtn.dataset.val;
       p.customNote = null;
-      queueSync(); renderAll(); return;
+      persistAndSync(); renderAll(); return;
     }
 
     const chip = e.target.closest('[data-append-target]');
@@ -1204,7 +1444,7 @@ textarea.clinical-input{width:100%;height:65px;background:var(--bg-dark);border:
       const snip = chip.dataset.snippet;
       p[field] = p[field] ? `${p[field].trim()} ${snip}` : snip;
       p.customNote = null;
-      queueSync(); syncFormWithPatient(); renderNote(); return;
+      persistAndSync(); syncFormWithPatient(); renderNote(); return;
     }
 
     const cardBase = e.target.closest('[data-card-baseline]');
@@ -1212,14 +1452,14 @@ textarea.clinical-input{width:100%;height:65px;background:var(--bg-dark);border:
       const spec = HUDDLE_CARDS.find(c => c.id === cardBase.dataset.cardBaseline);
       if (spec?.baseline) Object.assign(p, JSON.parse(JSON.stringify(spec.baseline)));
       p.customNote = null;
-      queueSync(); renderAll(); showToast('Section reset to baseline'); return;
+      persistAndSync(); renderAll(); showToast('Section reset to baseline'); return;
     }
 
     if (e.target.id === 'btnClearSafety') {
       p.precautions = [];
       p.cssrs = { q1: 'No', q2: 'No', q3: 'No', q4: 'No', q5: 'No', q6: 'No' };
       p.customNote = null;
-      queueSync(); renderAll(); showToast('Safety items cleared'); return;
+      persistAndSync(); renderAll(); showToast('Safety items cleared'); return;
     }
 
     // Meds & Lexicomp actions
@@ -1232,7 +1472,7 @@ textarea.clinical-input{width:100%;height:65px;background:var(--bg-dark);border:
       p.customNote = null;
       $('#medNameInput').value = '';
       $('#medRegimenInput').value = '';
-      queueSync(); renderAll(); showToast(`Added ${name}`); return;
+      persistAndSync(); renderAll(); showToast(`Added ${name}`); return;
     }
 
     const delMed = e.target.closest('[data-del-med]');
@@ -1240,7 +1480,7 @@ textarea.clinical-input{width:100%;height:65px;background:var(--bg-dark);border:
       const idx = parseInt(delMed.dataset.delMed, 10);
       p.meds.splice(idx, 1);
       p.customNote = null;
-      queueSync(); renderAll(); return;
+      persistAndSync(); renderAll(); return;
     }
 
     const lookupMed = e.target.closest('[data-lookup-med]');
@@ -1260,7 +1500,7 @@ textarea.clinical-input{width:100%;height:65px;background:var(--bg-dark);border:
         p.meds = p.meds || [];
         p.meds.push({ name: med.name, regimen: 'Scheduled / Per MAR' });
         p.customNote = null;
-        queueSync(); renderAll(); showToast(`Assigned ${med.name}`);
+        persistAndSync(); renderAll(); showToast(`Assigned ${med.name}`);
       }
       return;
     }
@@ -1274,7 +1514,7 @@ textarea.clinical-input{width:100%;height:65px;background:var(--bg-dark);border:
         const noteSnippet = `Monitoring ${med.name}: ${med.monitoring}.`;
         p.medNote = p.medNote ? `${p.medNote.trim()} ${noteSnippet}` : noteSnippet;
         p.customNote = null;
-        queueSync(); syncFormWithPatient(); renderNote(); showToast('Monitoring added to note');
+        persistAndSync(); syncFormWithPatient(); renderNote(); showToast('Monitoring added to note');
       }
       return;
     }
@@ -1286,7 +1526,7 @@ textarea.clinical-input{width:100%;height:65px;background:var(--bg-dark);border:
       if (!phrase) { showToast('Enter a clinical phrase'); return; }
       state.lexicon.unshift({ id: 'lx_' + Date.now(), cat, phrase });
       $('#lexiconNewPhrase').value = '';
-      queueSync(); renderLexiconBank(); showToast('Saved to Clinical Lexicon'); return;
+      persistAndSync(); renderLexiconBank(); showToast('Saved to Clinical Lexicon'); return;
     }
 
     const insertLexicon = e.target.closest('[data-lexicon-insert]');
@@ -1297,11 +1537,11 @@ textarea.clinical-input{width:100%;height:65px;background:var(--bg-dark);border:
       if (target === 'noteEditor') {
         const current = $('#noteEditor').value.trim();
         p.customNote = current ? `${current}\n${entry.phrase}` : entry.phrase;
-        queueSync(); renderNote();
+        persistAndSync(); renderNote();
       } else {
         p[target] = p[target] ? `${p[target].trim()} ${entry.phrase}` : entry.phrase;
         p.customNote = null;
-        queueSync(); syncFormWithPatient(); renderNote();
+        persistAndSync(); syncFormWithPatient(); renderNote();
       }
       showToast('Lexicon phrase inserted');
       return;
@@ -1310,7 +1550,7 @@ textarea.clinical-input{width:100%;height:65px;background:var(--bg-dark);border:
     const delLexicon = e.target.closest('[data-lexicon-del]');
     if (delLexicon) {
       state.lexicon = state.lexicon.filter(x => x.id !== delLexicon.dataset.lexiconDel);
-      queueSync(); renderLexiconBank(); showToast('Phrase removed');
+      persistAndSync(); renderLexiconBank(); showToast('Phrase removed');
     }
   });
 
@@ -1327,7 +1567,7 @@ textarea.clinical-input{width:100%;height:65px;background:var(--bg-dark);border:
       ? [...new Set([...p.precautions, item])]
       : p.precautions.filter(x => x !== item);
     p.customNote = null;
-    queueSync(); renderNote();
+    persistAndSync(); renderNote();
   });
 
   $('#pane-form').addEventListener('input', e => {
@@ -1343,7 +1583,7 @@ textarea.clinical-input{width:100%;height:65px;background:var(--bg-dark);border:
     if (!p || !e.target.matches('[data-text]')) return;
     p[e.target.dataset.text] = e.target.value;
     p.customNote = null;
-    queueSync(); renderNote();
+    persistAndSync(); renderNote();
   });
 
   // Workspace & Mobile Tabs
@@ -1371,14 +1611,14 @@ textarea.clinical-input{width:100%;height:65px;background:var(--bg-dark);border:
     if (!p) return;
     HUDDLE_CARDS.forEach(c => Object.assign(p, JSON.parse(JSON.stringify(c.baseline))));
     p.customNote = null;
-    queueSync(); renderAll(); showToast('Full assessment set to baseline');
+    persistAndSync(); renderAll(); showToast('Full assessment set to baseline');
   });
 
   $('#btnToggleFormat').addEventListener('click', () => {
     const p = getActive();
     state.noteFormat = state.noteFormat === 'SOAP' ? 'DARP' : 'SOAP';
     if (p) p.customNote = null;
-    queueSync(); renderNote();
+    persistAndSync(); renderNote();
   });
 
   $('#btnCopyNote').addEventListener('click', () => {
@@ -1403,7 +1643,7 @@ textarea.clinical-input{width:100%;height:65px;background:var(--bg-dark);border:
       p.medNote = '';
       p.customNote = null;
     });
-    queueSync(); renderAll(); showToast('Shift fields cleared (census & meds kept)');
+    persistAndSync(); renderAll(); showToast('Shift fields cleared (census & meds kept)');
   });
 
   // Admit / Edit / Discharge Controls
@@ -1438,7 +1678,7 @@ textarea.clinical-input{width:100%;height:65px;background:var(--bg-dark);border:
     }
 
     $('#patientModal').classList.remove('open');
-    queueSync(); renderAll();
+    persistAndSync(); renderAll();
   });
 
   $('#btnDischarge').addEventListener('click', () => {
@@ -1447,15 +1687,18 @@ textarea.clinical-input{width:100%;height:65px;background:var(--bg-dark);border:
     state.patients = state.patients.filter(x => x.id !== p.id);
     const remaining = getFilteredPatients();
     state.activeId = remaining[0]?.id || state.patients[0]?.id || null;
-    queueSync(); renderAll(); showToast(`Discharged ${p.initials}`);
+    persistAndSync(); renderAll(); showToast(`Discharged ${p.initials}`);
   });
 
-  // Boot (purely in-memory, zero localStorage access)
+  // Boot
+  loadGhMeta();
+  restoreLocalSafetyNet();
   buildHuddleWorkspace();
   buildSafetyWorkspace();
   renderLexicompLookup();
   renderLexiconBank();
   renderAll();
+  updateStatusUI();
   switchMobilePane('roster');
 })();
 </script>
