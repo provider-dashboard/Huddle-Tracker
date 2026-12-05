@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-05T05:36:54.569Z",
+  "updatedAt": "2026-12-05T05:36:59.962Z",
   "censusCount": 7,
   "patients": [
     {
@@ -45,7 +45,7 @@
       "medNote": "",
       "familyNote": "",
       "mdtNote": "",
-      "customNote": "PEDIATRIC RESIDENTIAL PSYCHIATRIC HUDDLE NOTE (SOAP)\nResident: A.M. | Unit: 600 | Room: 601A | Age: 14 | Date: 12/05/2026\nDx: MDD, Generalized Anxiety | Obs Level: Standard | Precautions: Standard unit precautions\n------------------------------------------------------------\nS (Subjective / Behavioral Report):\nResident on Unit 600 presented with euthymic mood/affect and engaged posengagement in structured milieu programming. Sleep & intake: Adequate (7-9h).\nO (Objective / Safety, Acuity & Medications):\n• Observation Status: Standard | 24h BERT/Escalation: None\n• C-SSRS Screener: Negative (0/6 endorsed)\n• Active Psychotropics / PRNs: Fluoxetine (Prozac) (Scheduled AM); Hydroxyzine (Vistaril) (PRN Anxiety/Agitation)\nA (Assessment):\nClinical trajectory assessed as steady / baseline. Maintains current residential level of care.\nP (Plan & Interventions):\n• Interventions Applied: Milieu Support, Coping Skills\n• Shift Handoff: Continue current observation level and reinforce coping skills."
+      "customNote": "PEDIATRIC RESIDENTIAL PSYCHIATRIC HUDDLE NOTE (SOAP)\nResident: A.M. | Unit: 600 | Room: 601A | Age: 14 | Date: 12/05/2026\nDx: MDD, Generalized Anxiety | Obs Level: Standard | Precautions: Standard unit precautions\n------------------------------------------------------------\nS (Subjective / Behavioral Report):\nResident on Unit 600 presented with euthymic mood/affect and engaged positive engagement in structured milieu programming. Sleep & intake: Adequate (7-9h).\nO (Objective / Safety, Acuity & Medications):\n• Observation Status: Standard | 24h BERT/Escalation: None\n• C-SSRS Screener: Negative (0/6 endorsed)\n• Active Psychotropics / PRNs: Fluoxetine (Prozac) (Scheduled AM); Hydroxyzine (Vistaril) (PRN Anxiety/Agitation)\nA (Assessment):\nClinical trajectory assessed as steady / baseline. Maintains current residential level of care.\nP (Plan & Interventions):\n• Interventions Applied: Milieu Support, Coping Skills\n• Shift Handoff: Continue current observation level and reinforce coping skills."
     },
     {
       "id": "p2",
