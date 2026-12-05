@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-05T05:26:22.573Z",
+  "updatedAt": "2026-12-05T05:31:59.071Z",
   "censusCount": 7,
   "patients": [
     {
@@ -44,7 +44,7 @@
       "medNote": "",
       "familyNote": "",
       "mdtNote": "",
-      "customNote": null
+      "customNote": "PEDIATRIC RESIDENTIAL PSYCHIATRIC HUDDLE NOTE (SOAP)\nResident: A.M. | Unit: 600 | Room: 601A | Age: 14 | Date: 12/05/2026\nDx: MDD, Generalized Anxiety | Obs Level: Q15 | Precautions: Standard unit precautions\n------------------------------------------------------------\nS (Subjective / Behavioral Report):\nResident on Unit 600 presented with euthymic mood/affect and engaged in structured milieu programming. Sleep & intake: Adequate (7-9h).\nO (Objective / Safety, Acuity & Medications):\n• Observation Status: Q15 | 24h BERT/Escalation: De-escalated\n• C-SSRS Screener: Negative (0/6 endorsed)\n• Active Psychotropics / PRNs: Fluoxetine (Prozac) (Scheduled AM); Hydroxyzine (Vistaril) (PRN Anxiety/Agitation)\nA (Assessment):\nClinical trajectory assessed as steady / baseline. Maintains current residential level of care.\nP (Plan & Interventions):\n• Interventions Applied: Milieu Support\n• Shift Handoff: Continue current observation level and reinforce coping skills."
     },
     {
       "id": "p2",
@@ -281,7 +281,7 @@
     }
   ],
   "activeId": "p1",
-  "selectedUnit": "600",
+  "selectedUnit": "ALL",
   "noteFormat": "SOAP",
   "cardOrder": [
     "acuity",
