@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-05T04:28:24.714Z",
+  "updatedAt": "2026-12-05T04:28:27.163Z",
   "censusCount": 7,
   "patients": [
     {
@@ -10,7 +10,7 @@
       "age": 14,
       "dx": "MDD, Generalized Anxiety",
       "obs": "Q15",
-      "bert": "BERT - Seclusion",
+      "bert": "BERT - Restraint/Hold",
       "mood": "Euthymic",
       "milieu": "Engaged",
       "sleep": "Adequate (7-9h)",
