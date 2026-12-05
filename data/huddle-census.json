@@ -1,0 +1,268 @@
+{
+  "updatedAt": "2026-12-05T04:16:07.409Z",
+  "censusCount": 5,
+  "patients": [
+    {
+      "id": "p1",
+      "initials": "A.M.",
+      "unit": "600",
+      "room": "601A",
+      "age": 14,
+      "dx": "MDD, Generalized Anxiety",
+      "obs": "Q15",
+      "bert": "None",
+      "mood": "Euthymic",
+      "milieu": "Engaged",
+      "sleep": "Adequate (7-9h)",
+      "interventions": [
+        "Milieu Support"
+      ],
+      "precautions": [],
+      "cssrs": {
+        "q1": "No",
+        "q2": "No",
+        "q3": "No",
+        "q4": "No",
+        "q5": "No",
+        "q6": "No"
+      },
+      "meds": [
+        {
+          "name": "Fluoxetine (Prozac)",
+          "regimen": "Scheduled AM"
+        },
+        {
+          "name": "Hydroxyzine (Vistaril)",
+          "regimen": "PRN Anxiety/Agitation"
+        }
+      ],
+      "weeklyProgress": "Steady / Baseline",
+      "acuityNote": "",
+      "mseNote": "",
+      "planNote": "",
+      "safetyNote": "",
+      "medNote": "",
+      "familyNote": "",
+      "mdtNote": "",
+      "customNote": null
+    },
+    {
+      "id": "p2",
+      "initials": "K.R.",
+      "unit": "700",
+      "room": "703B",
+      "age": 12,
+      "dx": "DMDD, Trauma History",
+      "obs": "LOS",
+      "bert": "None",
+      "mood": "Euthymic",
+      "milieu": "Engaged",
+      "sleep": "Adequate (7-9h)",
+      "interventions": [
+        "Milieu Support"
+      ],
+      "precautions": [],
+      "cssrs": {
+        "q1": "No",
+        "q2": "No",
+        "q3": "No",
+        "q4": "No",
+        "q5": "No",
+        "q6": "No"
+      },
+      "meds": [
+        {
+          "name": "Guanfacine ER (Intuniv)",
+          "regimen": "Scheduled AM"
+        },
+        {
+          "name": "Risperidone (Risperdal)",
+          "regimen": "Scheduled BID"
+        }
+      ],
+      "weeklyProgress": "Steady / Baseline",
+      "acuityNote": "",
+      "mseNote": "",
+      "planNote": "",
+      "safetyNote": "",
+      "medNote": "",
+      "familyNote": "",
+      "mdtNote": "",
+      "customNote": null
+    },
+    {
+      "id": "p3",
+      "initials": "T.L.",
+      "unit": "800",
+      "room": "806A",
+      "age": 16,
+      "dx": "Bipolar II, Stable",
+      "obs": "Standard",
+      "bert": "None",
+      "mood": "Euthymic",
+      "milieu": "Engaged",
+      "sleep": "Adequate (7-9h)",
+      "interventions": [
+        "Milieu Support"
+      ],
+      "precautions": [],
+      "cssrs": {
+        "q1": "No",
+        "q2": "No",
+        "q3": "No",
+        "q4": "No",
+        "q5": "No",
+        "q6": "No"
+      },
+      "meds": [
+        {
+          "name": "Aripiprazole (Abilify)",
+          "regimen": "Scheduled Daily"
+        }
+      ],
+      "weeklyProgress": "Steady / Baseline",
+      "acuityNote": "",
+      "mseNote": "",
+      "planNote": "",
+      "safetyNote": "",
+      "medNote": "",
+      "familyNote": "",
+      "mdtNote": "",
+      "customNote": null
+    },
+    {
+      "id": "p4",
+      "initials": "J.S.",
+      "unit": "900",
+      "room": "902A",
+      "age": 15,
+      "dx": "Acute SI, PTSD",
+      "obs": "1:1",
+      "bert": "None",
+      "mood": "Euthymic",
+      "milieu": "Engaged",
+      "sleep": "Adequate (7-9h)",
+      "interventions": [
+        "Milieu Support"
+      ],
+      "precautions": [],
+      "cssrs": {
+        "q1": "No",
+        "q2": "No",
+        "q3": "No",
+        "q4": "No",
+        "q5": "No",
+        "q6": "No"
+      },
+      "meds": [
+        {
+          "name": "Sertraline (Zoloft)",
+          "regimen": "Scheduled AM"
+        },
+        {
+          "name": "Trazodone",
+          "regimen": "Scheduled HS"
+        }
+      ],
+      "weeklyProgress": "Steady / Baseline",
+      "acuityNote": "",
+      "mseNote": "",
+      "planNote": "",
+      "safetyNote": "",
+      "medNote": "",
+      "familyNote": "",
+      "mdtNote": "",
+      "customNote": null
+    },
+    {
+      "id": "p_1796418752803",
+      "initials": "KL",
+      "unit": "600",
+      "room": "604-A",
+      "age": 13,
+      "dx": "",
+      "obs": "Standard",
+      "bert": "None",
+      "mood": "Euthymic",
+      "milieu": "Engaged",
+      "sleep": "Adequate (7-9h)",
+      "interventions": [
+        "Milieu Support"
+      ],
+      "precautions": [],
+      "cssrs": {
+        "q1": "No",
+        "q2": "No",
+        "q3": "No",
+        "q4": "No",
+        "q5": "No",
+        "q6": "No"
+      },
+      "meds": [],
+      "weeklyProgress": "Steady / Baseline",
+      "acuityNote": "",
+      "mseNote": "",
+      "planNote": "",
+      "safetyNote": "",
+      "medNote": "",
+      "familyNote": "",
+      "mdtNote": "",
+      "customNote": null
+    }
+  ],
+  "activeId": "p_1796418752803",
+  "selectedUnit": "600",
+  "noteFormat": "SOAP",
+  "cardOrder": [
+    "acuity",
+    "mse",
+    "plan"
+  ],
+  "lexicon": [
+    {
+      "id": "lx1",
+      "cat": "De-escalation",
+      "phrase": "Resident responded positively to verbal redirection, low-stimulation environment, and guided breathing without physical intervention."
+    },
+    {
+      "id": "lx2",
+      "cat": "De-escalation",
+      "phrase": "Exhibiting escalating psychomotor agitation and verbal hostility; offered sensory room and coping menu with successful de-escalation."
+    },
+    {
+      "id": "lx3",
+      "cat": "MSE & Affect",
+      "phrase": "Alert and oriented x4; affect constricted but congruent with stated mood; thought process linear, logical, and goal-directed."
+    },
+    {
+      "id": "lx4",
+      "cat": "MSE & Affect",
+      "phrase": "Affect labile with low frustration tolerance during peer transitions; denied auditory/visual hallucinations or paranoid ideation."
+    },
+    {
+      "id": "lx5",
+      "cat": "Safety & Risk",
+      "phrase": "Denies active suicidal ideation, intent, or plan; contracts for safety and identifies trusted unit staff to approach if distressed."
+    },
+    {
+      "id": "lx6",
+      "cat": "Safety & Risk",
+      "phrase": "Environment swept for contraband/sharps; continuous visual monitoring maintained per clinical safety protocol."
+    },
+    {
+      "id": "lx7",
+      "cat": "Milieu & Coping",
+      "phrase": "Actively participated in psychoeducational group; demonstrated appropriate peer boundaries and utilized DBT TIPP skills."
+    },
+    {
+      "id": "lx8",
+      "cat": "Milieu & Coping",
+      "phrase": "Remained in bedroom for duration of structured group; accepted 1:1 staff check-in and completed ADLs with prompting."
+    },
+    {
+      "id": "lx9",
+      "cat": "MDT & Handoff",
+      "phrase": "Case reviewed in interdisciplinary huddle; psychiatry and primary therapist updated regarding sleep architecture and PRN utilization."
+    }
+  ]
+}
