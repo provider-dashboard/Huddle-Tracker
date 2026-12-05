@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-05T05:23:57.643Z",
+  "updatedAt": "2026-12-05T05:25:56.255Z",
   "censusCount": 7,
   "patients": [
     {
@@ -37,7 +37,7 @@
         }
       ],
       "weeklyProgress": "Steady / Baseline",
-      "acuityNote": "",
+      "acuityNote": "asdfkjl'kjf;lasjf",
       "mseNote": "",
       "planNote": "",
       "safetyNote": "",
