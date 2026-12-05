@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-05T04:28:59.109Z",
+  "updatedAt": "2026-12-05T04:30:10.217Z",
   "censusCount": 7,
   "patients": [
     {
@@ -282,7 +282,7 @@
   ],
   "activeId": "p1",
   "selectedUnit": "600",
-  "noteFormat": "SOAP",
+  "noteFormat": "DARP",
   "cardOrder": [
     "acuity",
     "mse",
