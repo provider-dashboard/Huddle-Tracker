@@ -1,898 +1,252 @@
-# CareSync Simple Care Logger
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CareSync — Simple Care Logger</title>
-  <style>
-    :root {
-      --bg: #f4f7fb;
-      --surface: #ffffff;
-      --surface-soft: #f8fafc;
-      --border: #dce3ec;
-      --border-focus: #2563eb;
-      --text: #1e293b;
-      --text-muted: #64748b;
-      --primary: #2563eb;
-      --primary-hover: #1d4ed8;
-      --success: #16a34a;
-      --success-bg: #dcfce7;
-      --danger: #dc2626;
-      --danger-bg: #fee2e2;
-      --radius-lg: 12px;
-      --radius-md: 8px;
-      --radius-sm: 6px;
-      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    body {
-      background-color: var(--bg);
-      color: var(--text);
-      font-family: var(--font-sans);
-      line-height: 1.5;
-      min-height: 100vh;
-      display: flex;
-      justify-content: center;
-      padding: 1.5rem 1rem;
-    }
-
-    .hidden {
-      display: none !important;
-    }
-
-    /* Login Card */
-    .login-wrapper {
-      width: 100%;
-      max-width: 400px;
-      margin: auto;
-    }
-
-    .login-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 2rem;
-      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.06);
-    }
-
-    .login-title {
-      font-size: 1.35rem;
-      font-weight: 700;
-      margin-bottom: 0.35rem;
-      color: var(--text);
-    }
-
-    .login-sub {
-      font-size: 0.9rem;
-      color: var(--text-muted);
-      margin-bottom: 1.5rem;
-    }
-
-    /* App Container */
-    .app-shell {
-      width: 100%;
-      max-width: 960px;
-      display: flex;
-      flex-direction: column;
-      gap: 1.25rem;
-    }
-
-    .topbar {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 0.9rem 1.25rem;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 0.75rem;
-      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
-    }
-
-    .brand-area {
-      display: flex;
-      align-items: center;
-      gap: 0.75rem;
-      flex-wrap: wrap;
-    }
-
-    .brand-name {
-      font-size: 1.1rem;
-      font-weight: 700;
-    }
-
-    .save-pill {
-      font-size: 0.78rem;
-      font-weight: 600;
-      padding: 0.25rem 0.65rem;
-      border-radius: 999px;
-      background: var(--success-bg);
-      color: var(--success);
-    }
-
-    .user-area {
-      display: flex;
-      align-items: center;
-      gap: 0.75rem;
-      font-size: 0.88rem;
-      color: var(--text-muted);
-    }
-
-    /* Navigation Tabs */
-    .nav-tabs {
-      display: flex;
-      gap: 0.5rem;
-      flex-wrap: wrap;
-    }
-
-    .tab-btn {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      color: var(--text-muted);
-      padding: 0.55rem 1rem;
-      border-radius: var(--radius-md);
-      font-size: 0.9rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-
-    .tab-btn:hover {
-      color: var(--text);
-      border-color: #cbd5e1;
-    }
-
-    .tab-btn.active {
-      background: var(--primary);
-      border-color: var(--primary);
-      color: #ffffff;
-    }
-
-    /* Cards & Forms */
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 1.35rem;
-      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
-    }
-
-    .card-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 1.1rem;
-      padding-bottom: 0.75rem;
-      border-bottom: 1px solid var(--border);
-      flex-wrap: wrap;
-      gap: 0.5rem;
-    }
-
-    .card-title {
-      font-size: 1.05rem;
-      font-weight: 700;
-    }
-
-    .form-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 0.9rem;
-      margin-bottom: 1rem;
-    }
-
-    .field {
-      display: flex;
-      flex-direction: column;
-      gap: 0.35rem;
-      margin-bottom: 0.85rem;
-    }
-
-    .form-grid .field {
-      margin-bottom: 0;
-    }
-
-    label {
-      font-size: 0.82rem;
-      font-weight: 600;
-      color: var(--text);
-    }
-
-    input, select, textarea {
-      width: 100%;
-      background: var(--surface-soft);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      padding: 0.6rem 0.75rem;
-      font-size: 0.92rem;
-      font-family: inherit;
-      color: var(--text);
-      transition: border-color 0.15s ease;
-    }
-
-    input:focus, select:focus, textarea:focus {
-      outline: none;
-      border-color: var(--border-focus);
-      background: #ffffff;
-    }
-
-    .btn-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.6rem;
-      align-items: center;
-    }
-
-    button {
-      background: var(--surface-soft);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      padding: 0.6rem 1rem;
-      font-size: 0.9rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-
-    button:hover {
-      background: #eef2f6;
-    }
-
-    button.primary {
-      background: var(--primary);
-      border-color: var(--primary);
-      color: #ffffff;
-    }
-
-    button.primary:hover {
-      background: var(--primary-hover);
-    }
-
-    button.danger {
-      color: var(--danger);
-      border-color: #fecaca;
-      background: #fff5f5;
-    }
-
-    button.danger:hover {
-      background: var(--danger-bg);
-    }
-
-    button.sm {
-      padding: 0.35rem 0.65rem;
-      font-size: 0.8rem;
-    }
-
-    /* Tables */
-    .table-wrap {
-      width: 100%;
-      overflow-x: auto;
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.88rem;
-    }
-
-    th {
-      text-align: left;
-      padding: 0.65rem 0.8rem;
-      background: var(--surface-soft);
-      color: var(--text-muted);
-      font-weight: 600;
-      border-bottom: 1px solid var(--border);
-      white-space: nowrap;
-    }
-
-    td {
-      padding: 0.65rem 0.8rem;
-      border-bottom: 1px solid var(--border);
-      vertical-align: top;
-    }
-
-    tr:last-child td {
-      border-bottom: none;
-    }
-
-    .empty-state {
-      text-align: center;
-      padding: 2rem 1rem;
-      color: var(--text-muted);
-      font-size: 0.92rem;
-    }
-
-    .pre-box {
-      background: var(--surface-soft);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 0.85rem;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 0.8rem;
-      white-space: pre-wrap;
-      max-height: 260px;
-      overflow-y: auto;
-      margin-top: 0.75rem;
-    }
-
-    .toast {
-      position: fixed;
-      bottom: 1.25rem;
-      right: 1.25rem;
-      background: #1e293b;
-      color: #ffffff;
-      padding: 0.7rem 1.1rem;
-      border-radius: var(--radius-md);
-      font-size: 0.88rem;
-      font-weight: 500;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
-      opacity: 0;
-      pointer-events: none;
-      transform: translateY(10px);
-      transition: all 0.2s ease;
-      z-index: 50;
-    }
-
-    .toast.show {
-      opacity: 1;
-      transform: translateY(0);
-    }
-  </style>
-</head>
-<body>
-  <!-- SCREEN 1: SIMPLE STAFF LOGIN -->
-  <div id="login-screen" class="login-wrapper">
-    <div class="login-card">
-      <h1 class="login-title">CareSync Sign In</h1>
-      <p class="login-sub">Enter your name and staff PIN to log and save care updates.</p>
-
-      <form id="login-form">
-        <div class="field">
-          <label for="login-name">Staff Name</label>
-          <input id="login-name" type="text" placeholder="e.g. Jordan Taylor, RN" required />
-        </div>
-        <div class="field">
-          <label for="login-pin">Staff PIN (Default: 1234)</label>
-          <input id="login-pin" type="password" inputmode="numeric" placeholder="••••" required />
-        </div>
-        <div id="login-error" class="hidden" style="color: var(--danger); font-size: 0.84rem; margin-bottom: 0.85rem;"></div>
-        <button type="submit" class="primary" style="width: 100%;">Sign In</button>
-      </form>
-    </div>
-  </div>
-
-  <!-- SCREEN 2: MAIN CARE LOGGING WORKSPACE -->
-  <div id="app-screen" class="app-shell hidden">
-    <header class="topbar">
-      <div class="brand-area">
-        <span class="brand-name">CareSync</span>
-        <span id="save-status" class="save-pill">All changes saved</span>
-      </div>
-      <div class="user-area">
-        <span>Signed in as <strong id="current-user-label">Staff</strong></span>
-        <button id="btn-logout" class="sm">Sign Out</button>
-      </div>
-    </header>
-
-    <nav class="nav-tabs" aria-label="Sections">
-      <button class="tab-btn active" data-tab="updates">Care Updates</button>
-      <button class="tab-btn" data-tab="residents">Residents</button>
-      <button class="tab-btn" data-tab="settings">Settings &amp; Backup</button>
-    </nav>
-
-    <!-- TAB 1: CARE UPDATES (SHIFT LOGS & MDT SUMMARIES) -->
-    <section id="tab-updates" class="card">
-      <div class="card-header">
-        <h2 class="card-title">Log a New Care Update</h2>
-      </div>
-
-      <form id="update-form">
-        <div class="form-grid">
-          <div class="field">
-            <label for="upd-type">Update Type</label>
-            <select id="upd-type">
-              <option value="Shift Log">Shift Log</option>
-              <option value="MDT Summary">MDT Summary</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="upd-resident">Resident</label>
-            <select id="upd-resident" required></select>
-          </div>
-          <div class="field">
-            <label for="upd-shift">Shift / Time Window</label>
-            <select id="upd-shift">
-              <option value="Day">Day Shift</option>
-              <option value="Evening">Evening Shift</option>
-              <option value="Night">Night Shift</option>
-              <option value="MDT Review">MDT Review Meeting</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="upd-date">Date</label>
-            <input id="upd-date" type="date" required />
-          </div>
-        </div>
-
-        <div class="field">
-          <label for="upd-notes">Update Notes &amp; Outcomes</label>
-          <textarea id="upd-notes" rows="3" placeholder="Enter shift observations, care actions, or MDT decisions..." required></textarea>
-        </div>
-
-        <div class="btn-row">
-          <button type="submit" class="primary">Save Update</button>
-        </div>
-      </form>
-
-      <div class="card-header" style="margin-top: 1.75rem;">
-        <h3 class="card-title">Saved Care Updates (<span id="updates-count">0</span>)</h3>
-      </div>
-
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Date &amp; Shift</th>
-              <th>Type</th>
-              <th>Resident</th>
-              <th>Notes</th>
-              <th>Logged By</th>
-              <th>Action</th>
-            </tr>
-          </thead>
-          <tbody id="updates-tbody"></tbody>
-        </table>
-      </div>
-    </section>
-
-    <!-- TAB 2: RESIDENTS -->
-    <section id="tab-residents" class="card hidden">
-      <div class="card-header">
-        <h2 class="card-title">Add Resident</h2>
-      </div>
-
-      <form id="resident-form">
-        <div class="form-grid">
-          <div class="field">
-            <label for="res-id">Resident ID</label>
-            <input id="res-id" type="text" placeholder="e.g. RES-102" required />
-          </div>
-          <div class="field">
-            <label for="res-name">Full Name</label>
-            <input id="res-name" type="text" placeholder="e.g. Alex Rivera" required />
-          </div>
-          <div class="field">
-            <label for="res-unit">Unit / Room</label>
-            <input id="res-unit" type="text" placeholder="e.g. North-4B" />
-          </div>
-          <div class="field">
-            <label for="res-care">Care Level</label>
-            <select id="res-care">
-              <option value="Standard">Standard</option>
-              <option value="High">High</option>
-              <option value="Intensive">Intensive</option>
-            </select>
-          </div>
-        </div>
-        <button type="submit" class="primary">Save Resident</button>
-      </form>
-
-      <div class="card-header" style="margin-top: 1.75rem;">
-        <h3 class="card-title">Resident Directory (<span id="residents-count">0</span>)</h3>
-      </div>
-
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>ID</th>
-              <th>Full Name</th>
-              <th>Unit / Room</th>
-              <th>Care Level</th>
-              <th>Action</th>
-            </tr>
-          </thead>
-          <tbody id="residents-tbody"></tbody>
-        </table>
-      </div>
-    </section>
-
-    <!-- TAB 3: SETTINGS, BACKUP & SHAREPOINT EXPORT -->
-    <section id="tab-settings" class="card hidden">
-      <div class="card-header">
-        <h2 class="card-title">Settings, Backup &amp; SharePoint Export</h2>
-      </div>
-
-      <form id="settings-form">
-        <div class="form-grid">
-          <div class="field">
-            <label for="set-pin">Staff Sign-In PIN</label>
-            <input id="set-pin" type="text" inputmode="numeric" required />
-          </div>
-          <div class="field">
-            <label for="set-sp-site">SharePoint Site ID (Optional)</label>
-            <input id="set-sp-site" type="text" placeholder="contoso.sharepoint.com,site-id" />
-          </div>
-          <div class="field">
-            <label for="set-sp-res-list">SharePoint Resident List</label>
-            <input id="set-sp-res-list" type="text" placeholder="Residents_Master" />
-          </div>
-          <div class="field">
-            <label for="set-sp-log-list">SharePoint Updates List</label>
-            <input id="set-sp-log-list" type="text" placeholder="Care_Updates" />
-          </div>
-        </div>
-        <div class="btn-row">
-          <button type="submit" class="primary">Save Settings</button>
-        </div>
-      </form>
-
-      <div class="card-header" style="margin-top: 1.75rem;">
-        <h3 class="card-title">Backup &amp; SharePoint Migration Export</h3>
-      </div>
-      <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 0.85rem;">
-        Your records save automatically in this browser. Use the buttons below to copy a backup or generate a SharePoint-ready JSON export.
-      </p>
-
-      <div class="btn-row">
-        <button id="btn-copy-backup">Copy Full Backup JSON</button>
-        <button id="btn-preview-sp">Preview SharePoint Export</button>
-        <button id="btn-clear-all" class="danger">Reset Demo Data</button>
-      </div>
-
-      <pre id="export-preview" class="pre-box hidden"></pre>
-    </section>
-  </div>
-
-  <div id="toast" class="toast" role="status" aria-live="polite"></div>
-
-  <script>
-    const STORAGE_KEY = "caresync_simple_v1";
-
-    const DEFAULT_STATE = {
-      settings: {
-        staffPin: "1234",
-        sharepointSiteId: "contoso.sharepoint.com,9f1a2b3c-0001,4d5e6f7a-0002",
-        residentList: "Residents_Master",
-        updatesList: "Care_Updates"
-      },
-      residents: [
-        { id: "RES-101", name: "Alex Rivera", unit: "North-4B", careLevel: "High" },
-        { id: "RES-102", name: "Samira Patel", unit: "East-2A", careLevel: "Standard" }
-      ],
-      updates: [
-        {
-          id: "UPD-1001",
-          type: "Shift Log",
-          residentId: "RES-101",
-          residentName: "Alex Rivera",
-          shift: "Day",
-          date: "2026-12-08",
-          notes: "Morning vitals stable; completed physical therapy session.",
-          author: "Jordan Taylor, RN",
-          savedAt: "2026-12-08T08:30:00.000Z"
-        }
-      ]
-    };
-
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return JSON.parse(JSON.stringify(DEFAULT_STATE));
-        const parsed = JSON.parse(raw);
-        return {
-          settings: { ...DEFAULT_STATE.settings, ...(parsed.settings || {}) },
-          residents: Array.isArray(parsed.residents) ? parsed.residents : DEFAULT_STATE.residents,
-          updates: Array.isArray(parsed.updates) ? parsed.updates : DEFAULT_STATE.updates
-        };
-      } catch {
-        return JSON.parse(JSON.stringify(DEFAULT_STATE));
-      }
-    }
-
-    let appState = loadState();
-    let currentUser = sessionStorage.getItem("caresync_user") || "";
-
-    function persistState(message = "Saved!") {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
-      const pill = document.getElementById("save-status");
-      pill.textContent = `Saved at ${new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`;
-      showToast(message);
-    }
-
-    let toastTimer = null;
-    function showToast(text) {
-      const toast = document.getElementById("toast");
-      toast.textContent = text;
-      toast.classList.add("show");
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => toast.classList.remove("show"), 2600);
-    }
-
-    // Auth Flow
-    function syncAuthView() {
-      const loggedIn = Boolean(currentUser);
-      document.getElementById("login-screen").classList.toggle("hidden", loggedIn);
-      document.getElementById("app-screen").classList.toggle("hidden", !loggedIn);
-      if (loggedIn) {
-        document.getElementById("current-user-label").textContent = currentUser;
-        renderAll();
-      }
-    }
-
-    document.getElementById("login-form").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const name = document.getElementById("login-name").value.trim();
-      const pin = document.getElementById("login-pin").value.trim();
-      const errEl = document.getElementById("login-error");
-
-      if (!name) {
-        errEl.textContent = "Please enter your name.";
-        errEl.classList.remove("hidden");
-        return;
-      }
-
-      if (pin !== appState.settings.staffPin) {
-        errEl.textContent = "Incorrect PIN. Try the default PIN (1234) or your updated PIN.";
-        errEl.classList.remove("hidden");
-        return;
-      }
-
-      errEl.classList.add("hidden");
-      currentUser = name;
-      sessionStorage.setItem("caresync_user", currentUser);
-      document.getElementById("login-pin").value = "";
-      syncAuthView();
-      showToast(`Welcome, ${currentUser}`);
-    });
-
-    document.getElementById("btn-logout").addEventListener("click", () => {
-      currentUser = "";
-      sessionStorage.removeItem("caresync_user");
-      syncAuthView();
-    });
-
-    // Tab Navigation
-    document.querySelectorAll(".tab-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
-        const target = btn.dataset.tab;
-        document.getElementById("tab-updates").classList.toggle("hidden", target !== "updates");
-        document.getElementById("tab-residents").classList.toggle("hidden", target !== "residents");
-        document.getElementById("tab-settings").classList.toggle("hidden", target !== "settings");
-      });
-    });
-
-    // Render Functions
-    function renderResidentDropdown() {
-      const sel = document.getElementById("upd-resident");
-      sel.innerHTML = "";
-      if (appState.residents.length === 0) {
-        const opt = document.createElement("option");
-        opt.value = "";
-        opt.textContent = "Add a resident first in the Residents tab";
-        sel.appendChild(opt);
-        return;
-      }
-      appState.residents.forEach((r) => {
-        const opt = document.createElement("option");
-        opt.value = r.id;
-        opt.textContent = `${r.name} (${r.id})`;
-        sel.appendChild(opt);
-      });
-    }
-
-    function renderUpdatesTable() {
-      const tbody = document.getElementById("updates-tbody");
-      tbody.innerHTML = "";
-      document.getElementById("updates-count").textContent = appState.updates.length;
-
-      if (appState.updates.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="6" class="empty-state">No care updates logged yet. Use the form above to add one.</td></tr>`;
-        return;
-      }
-
-      appState.updates.forEach((u, idx) => {
-        const tr = document.createElement("tr");
-        tr.innerHTML = `
-          <td><strong>${u.date}</strong><br><span style="color:var(--text-muted);font-size:0.8rem;">${u.shift}</span></td>
-          <td>${u.type}</td>
-          <td>${u.residentName} <span style="color:var(--text-muted);">(${u.residentId})</span></td>
-          <td>${u.notes}</td>
-          <td>${u.author}</td>
-          <td><button class="sm danger" data-del-update="${idx}">Delete</button></td>
-        `;
-        tbody.appendChild(tr);
-      });
-    }
-
-    function renderResidentsTable() {
-      const tbody = document.getElementById("residents-tbody");
-      tbody.innerHTML = "";
-      document.getElementById("residents-count").textContent = appState.residents.length;
-
-      if (appState.residents.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="5" class="empty-state">No residents added yet.</td></tr>`;
-        return;
-      }
-
-      appState.residents.forEach((r, idx) => {
-        const tr = document.createElement("tr");
-        tr.innerHTML = `
-          <td><strong>${r.id}</strong></td>
-          <td>${r.name}</td>
-          <td>${r.unit || "-"}</td>
-          <td>${r.careLevel}</td>
-          <td><button class="sm danger" data-del-res="${idx}">Remove</button></td>
-        `;
-        tbody.appendChild(tr);
-      });
-    }
-
-    function renderSettingsForm() {
-      document.getElementById("set-pin").value = appState.settings.staffPin;
-      document.getElementById("set-sp-site").value = appState.settings.sharepointSiteId;
-      document.getElementById("set-sp-res-list").value = appState.settings.residentList;
-      document.getElementById("set-sp-log-list").value = appState.settings.updatesList;
-    }
-
-    function renderAll() {
-      document.getElementById("upd-date").value = new Date().toISOString().slice(0, 10);
-      renderResidentDropdown();
-      renderUpdatesTable();
-      renderResidentsTable();
-      renderSettingsForm();
-    }
-
-    // Add Care Update
-    document.getElementById("update-form").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const resId = document.getElementById("upd-resident").value;
-      const resident = appState.residents.find((r) => r.id === resId);
-      if (!resident) {
-        showToast("Please add a resident first.");
-        return;
-      }
-
-      appState.updates.unshift({
-        id: `UPD-${Date.now().toString().slice(-4)}`,
-        type: document.getElementById("upd-type").value,
-        residentId: resident.id,
-        residentName: resident.name,
-        shift: document.getElementById("upd-shift").value,
-        date: document.getElementById("upd-date").value,
-        notes: document.getElementById("upd-notes").value.trim(),
-        author: currentUser,
-        savedAt: new Date().toISOString()
-      });
-
-      document.getElementById("upd-notes").value = "";
-      renderUpdatesTable();
-      persistState("Care update saved!");
-    });
-
-    // Delete Update
-    document.getElementById("updates-tbody").addEventListener("click", (e) => {
-      const btn = e.target.closest("[data-del-update]");
-      if (!btn) return;
-      appState.updates.splice(Number(btn.dataset.delUpdate), 1);
-      renderUpdatesTable();
-      persistState("Update deleted.");
-    });
-
-    // Add Resident
-    document.getElementById("resident-form").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const id = document.getElementById("res-id").value.trim();
-      const name = document.getElementById("res-name").value.trim();
-      if (appState.residents.some((r) => r.id.toLowerCase() === id.toLowerCase())) {
-        showToast("A resident with that ID already exists.");
-        return;
-      }
-
-      appState.residents.push({
-        id,
-        name,
-        unit: document.getElementById("res-unit").value.trim(),
-        careLevel: document.getElementById("res-care").value
-      });
-
-      e.target.reset();
-      renderResidentDropdown();
-      renderResidentsTable();
-      persistState("Resident saved!");
-    });
-
-    // Delete Resident
-    document.getElementById("residents-tbody").addEventListener("click", (e) => {
-      const btn = e.target.closest("[data-del-res]");
-      if (!btn) return;
-      appState.residents.splice(Number(btn.dataset.delRes), 1);
-      renderResidentDropdown();
-      renderResidentsTable();
-      persistState("Resident removed.");
-    });
-
-    // Save Settings
-    document.getElementById("settings-form").addEventListener("submit", (e) => {
-      e.preventDefault();
-      appState.settings.staffPin = document.getElementById("set-pin").value.trim() || "1234";
-      appState.settings.sharepointSiteId = document.getElementById("set-sp-site").value.trim();
-      appState.settings.residentList = document.getElementById("set-sp-res-list").value.trim() || "Residents_Master";
-      appState.settings.updatesList = document.getElementById("set-sp-log-list").value.trim() || "Care_Updates";
-      persistState("Settings saved!");
-    });
-
-    // Backup & SharePoint Export
-    function copyText(str) {
-      const ta = document.createElement("textarea");
-      ta.value = str;
-      document.body.appendChild(ta);
-      ta.select();
-      document.execCommand("copy");
-      document.body.removeChild(ta);
-    }
-
-    document.getElementById("btn-copy-backup").addEventListener("click", () => {
-      const json = JSON.stringify(appState, null, 2);
-      copyText(json);
-      const box = document.getElementById("export-preview");
-      box.textContent = json;
-      box.classList.remove("hidden");
-      showToast("Full backup JSON copied to clipboard!");
-    });
-
-    document.getElementById("btn-preview-sp").addEventListener("click", () => {
-      const spPayload = {
-        siteId: appState.settings.sharepointSiteId,
-        lists: {
-          [appState.settings.residentList]: appState.residents.map((r) => ({
-            ResidentID: r.id,
-            Title: r.name,
-            AssignedUnit: r.unit,
-            CareAcuityLevel: r.careLevel
-          })),
-          [appState.settings.updatesList]: appState.updates.map((u) => ({
-            UpdateID: u.id,
-            UpdateType: u.type,
-            ResidentLookupId: u.residentId,
-            ShiftWindow: u.shift,
-            LogDate: u.date,
-            ClinicalNotes: u.notes,
-            LoggedBy: u.author
-          }))
-        }
-      };
-      const json = JSON.stringify(spPayload, null, 2);
-      copyText(json);
-      const box = document.getElementById("export-preview");
-      box.textContent = json;
-      box.classList.remove("hidden");
-      showToast("SharePoint export generated & copied!");
-    });
-
-    document.getElementById("btn-clear-all").addEventListener("click", () => {
-      appState = JSON.parse(JSON.stringify(DEFAULT_STATE));
-      renderAll();
-      persistState("Demo data restored.");
-    });
-
-    // Boot
-    syncAuthView();
-  </script>
-</body>
-</html>
-
-
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Psychiatric Provider Huddle & Rounding Cockpit</title>
+<style>
+  :root {
+    --bg: #f4f6f9;
+    --surface: #ffffff;
+    --surface-alt: #f8fafc;
+    --border: #dce3ec;
+    --text: #1e293b;
+    --muted: #64748b;
+    --primary: #2563eb;
+    --primary-dark: #1d4ed8;
+    --primary-light: #eff6ff;
+    --success: #15803d;
+    --success-bg: #dcfce7;
+    --warn: #b45309;
+    --warn-bg: #fef3c7;
+    --danger: #b91c1c;
+    --danger-bg: #fee2e2;
+    --purple: #6d28d9;
+    --purple-bg: #ede9fe;
+    --radius: 8px;
+    --shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.45;
+  }
+  header {
+    background: #0f172a;
+    color: #fff;
+    padding: 12px 20px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    position: sticky;
+    top: 0;
+    z-index: 40;
+  }
+  .brand h1 { margin: 0; font-size: 1.05rem; font-weight: 700; letter-spacing: 0.2px; }
+  .brand span { font-size: 0.78rem; color: #94a3b8; }
+  .nav-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+  .nav-btn {
+    background: #1e293b;
+    color: #cbd5e1;
+    border: 1px solid #334155;
+    padding: 7px 14px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+  .nav-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .header-actions { display: flex; gap: 8px; align-items: center; }
+  .btn {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .btn:hover { background: #f1f5f9; }
+  .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .btn-primary:hover { background: var(--primary-dark); }
+  .btn-success { background: var(--success); color: #fff; border-color: var(--success); }
+  .btn-danger { background: var(--danger); color: #fff; border-color: var(--danger); }
+  .btn-warn { background: #d97706; color: #fff; border-color: #d97706; }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+  main { max-width: 1360px; margin: 18px auto; padding: 0 16px 40px; }
+
+  /* Filter Bar */
+  .filter-panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px;
+    margin-bottom: 16px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .filter-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .search-input {
+    flex: 1;
+    min-width: 220px;
+    padding: 7px 11px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 0.88rem;
+  }
+  .pill-group { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+  .pill-label { font-size: 0.75rem; font-weight: 700; color: var(--muted); text-transform: uppercase; margin-right: 4px; }
+  .pill {
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface-alt);
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    color: var(--text);
+  }
+  .pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+  /* Roster Table / Cards */
+  .roster-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 12px; }
+  .patient-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px;
+    box-shadow: var(--shadow);
+    cursor: pointer;
+    transition: border-color 0.15s, transform 0.1s;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .patient-card:hover { border-color: var(--primary); transform: translateY(-1px); }
+  .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+  .pt-title { font-weight: 700; font-size: 0.98rem; }
+  .pt-sub { font-size: 0.78rem; color: var(--muted); }
+  .badge {
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    border: 1px solid transparent;
+  }
+  .b-danger { background: var(--danger-bg); color: var(--danger); border-color: #fecaca; }
+  .b-warn { background: var(--warn-bg); color: var(--warn); border-color: #fde68a; }
+  .b-success { background: var(--success-bg); color: var(--success); border-color: #bbf7d0; }
+  .b-info { background: var(--primary-light); color: var(--primary); border-color: #bfdbfe; }
+  .b-purple { background: var(--purple-bg); color: var(--purple); border-color: #ddd6fe; }
+  .b-neutral { background: #f1f5f9; color: #475569; border-color: #e2e8f0; }
+
+  .status-dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; margin-right: 4px; }
+  .dot-verified { background: #16a34a; }
+  .dot-pending { background: #f59e0b; }
+
+  /* 2-Bed Paired Room Grid */
+  .unit-section { margin-bottom: 24px; }
+  .unit-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+    padding-bottom: 6px;
+    border-bottom: 2px solid var(--border);
+  }
+  .unit-header h2 { margin: 0; font-size: 1.05rem; }
+  .rooms-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); gap: 14px; }
+  .room-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: var(--shadow);
+  }
+  .room-header {
+    background: #f1f5f9;
+    padding: 8px 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid var(--border);
+    font-weight: 700;
+    font-size: 0.85rem;
+  }
+  .beds-pair { display: grid; grid-template-columns: 1fr 1fr; }
+  .bed-slot {
+    padding: 10px;
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 128px;
+    gap: 6px;
+  }
+  .bed-slot:last-child { border-right: none; }
+  .bed-slot.open { background: #fafbfc; }
+  .bed-slot.blocked { background: #f1f5f9; opacity: 0.75; }
+  .bed-label { font-size: 0.72rem; font-weight: 700; color: var(--muted); display: flex; justify-content: space-between; }
+  .acuity-warning {
+    font-size: 0.7rem;
+    background: var(--warn-bg);
+    color: var(--warn);
+    padding: 3px 6px;
+    border-radius: 4px;
+    font-weight: 600;
+  }
+
+  /* Assessment & Rounding Workspace */
+  .workspace {
+    display: grid;
+    grid-template-columns: 1.25fr 0.95fr;
+    gap: 16px;
+    align-items: start;
+  }
+  @media (max-width: 960px) { .workspace { grid-template-columns: 1fr; } }
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    box-shadow: var(--shadow);
+    margin-bottom: 14px;
+  }
+  .panel h3 {
+    margin: 0 0 10px;
+    font-size: 0.95rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 6px;
+  }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+  label { display: block; font-size: 0.76rem; font-weight: 700; color: var(--muted); margin-bottom: 3px; }
+  input[type="text"], input[type="number"], select, textarea {
+    width: 100%;
+    padding: 6px 9px;
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    font-size: 0.84rem;
+    font-family: inherit;
+    background: #fff;
+  }
+  textarea { resize: vertical; min-height: 62px; }
+
+  /* Trajectory & Toggle Chips */
+  .traj-bar
