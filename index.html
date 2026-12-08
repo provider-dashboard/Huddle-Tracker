@@ -1,1083 +1,898 @@
+# CareSync Simple Care Logger
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Pediatric Psychiatric Residential Huddle Tracker & Clinical Note Engine</title>
-<style>
-:root{--primary:#1e3a8a;--primary-light:#3b82f6;--danger:#dc2626;--danger-bg:#fee2e2;--warning:#d97706;--warning-bg:#fef3c7;--success:#059669;--bg-dark:#0f172a;--bg-card:#1e293b;--border:#334155;--text-main:#f8fafc;--text-muted:#94a3b8}
-*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
-body{background:var(--bg-dark);color:var(--text-main);display:flex;flex-direction:column;height:100vh;overflow:hidden}
-header{background:var(--primary);padding:10px 18px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border);gap:10px;flex-wrap:wrap}
-header h1{font-size:1rem;font-weight:600;display:flex;align-items:center;gap:8px}
-.header-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.header-badge{background:var(--success);color:#fff;padding:3px 10px;border-radius:12px;font-size:.75rem;font-weight:600}
-.version-pill,.gh-status-pill{background:rgba(15,23,42,.6);border:1px solid var(--border);color:#e2e8f0;padding:3px 8px;border-radius:10px;font-size:.72rem;font-family:monospace}
-.gh-status-pill{cursor:pointer}.gh-status-pill.synced{border-color:var(--success);color:#6ee7b7}.gh-status-pill.dirty{border-color:var(--warning);color:#fcd34d}.gh-status-pill.err{border-color:var(--danger);color:#fca5a5}
-.btn{background:var(--primary-light);color:#fff;border:none;padding:6px 11px;border-radius:4px;cursor:pointer;font-size:.82rem;font-weight:500;display:inline-flex;align-items:center;justify-content:center;gap:4px;user-select:none}
-.btn:hover{opacity:.9}.btn:disabled{opacity:.5;cursor:not-allowed}.btn-danger{background:var(--danger)}.btn-success{background:var(--success)}.btn-warning{background:var(--warning)}.btn-secondary{background:#475569}.btn-sm{font-size:.75rem;padding:4px 8px}.btn-xs{font-size:.68rem;padding:3px 6px}
-.main-container{display:grid;grid-template-columns:280px 1fr 430px;flex:1;overflow:hidden}
-.mobile-tabs{display:none;background:var(--bg-card);border-bottom:1px solid var(--border);width:100%}
-.mobile-tab-btn{flex:1;background:0 0;border:none;color:var(--text-muted);padding:10px 6px;font-size:.85rem;font-weight:600;cursor:pointer;border-bottom:2px solid transparent}
-.mobile-tab-btn.active{color:var(--primary-light);border-bottom-color:var(--primary-light);background:rgba(59,130,246,.08)}
-.roster-pane{background:var(--bg-card);border-right:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden}
-.roster-header{padding:12px;border-bottom:1px solid var(--border)}
-.roster-header h2{font-size:.82rem;text-transform:uppercase;color:var(--text-muted);letter-spacing:.5px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
-.unit-tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-bottom:8px}
-.unit-tab-btn{background:var(--bg-dark);border:1px solid var(--border);color:var(--text-muted);padding:5px 4px;border-radius:4px;font-size:.74rem;font-weight:600;cursor:pointer;text-align:center}
-.unit-tab-btn:hover{border-color:#475569;color:#f1f5f9}.unit-tab-btn.active{background:var(--primary-light);border-color:var(--primary-light);color:#fff}
-.search-box{width:100%;padding:7px 10px;background:var(--bg-dark);border:1px solid var(--border);border-radius:4px;color:#fff;font-size:.85rem;margin-bottom:8px}
-.action-row{display:flex;gap:6px}.action-row button{flex:1}
-.roster-list{flex:1;overflow-y:auto;padding:8px}
-.patient-item{padding:9px;border-radius:4px;margin-bottom:6px;cursor:pointer;display:flex;flex-direction:column;gap:4px;background:rgba(255,255,255,.02);border:1px solid var(--border)}
-.patient-item:hover{background:rgba(255,255,255,.06);border-color:#475569}.patient-item.active{background:rgba(59,130,246,.15);border-color:var(--primary-light);box-shadow:inset 4px 0 0 var(--primary-light)}
-.p-row-top{display:flex;justify-content:space-between;align-items:center}
-.p-info{font-size:.84rem;font-weight:600;color:#f1f5f9}.p-room{font-size:.75rem;color:var(--text-muted);font-family:monospace}
-.p-row-bottom{display:flex;gap:4px;flex-wrap:wrap;border-top:1px solid rgba(255,255,255,.04);padding-top:4px}
-.tag-pill{font-size:.62rem;padding:2px 6px;border-radius:3px;font-weight:600;text-transform:uppercase;max-width:115px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.tag-unit{background:rgba(5,150,105,.22);color:#6ee7b7;border:1px solid rgba(5,150,105,.4)}.tag-standard{background:#334155;color:#cbd5e1}.tag-q15{background:#1e3a8a;color:#93c5fd}.tag-los{background:#5b21b6;color:#ddd6fe}.tag-oneone{background:#991b1b;color:#fca5a5}.tag-bert-sec{background:var(--danger-bg);color:var(--danger)}.tag-bert-res{background:var(--warning-bg);color:var(--warning)}.tag-prog-unit{background:rgba(217,119,6,.22);color:#fcd34d;border:1px solid rgba(217,119,6,.4)}.tag-prog-inbldg{background:rgba(220,38,38,.22);color:#fca5a5;border:1px solid rgba(220,38,38,.4)}
-.form-pane{overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:12px;background:#131c2e}
-.workspace-switcher{display:flex;background:var(--bg-dark);padding:4px;border-radius:6px;border:1px solid var(--border);gap:4px;position:sticky;top:0;z-index:5;box-shadow:0 4px 10px rgba(0,0,0,.3);flex-wrap:wrap}
-.ws-pill-btn{flex:1;background:0 0;border:none;color:var(--text-muted);padding:7px 8px;font-size:.78rem;font-weight:600;border-radius:4px;cursor:pointer;white-space:nowrap}
-.ws-pill-btn.active{background:var(--primary-light);color:#fff}
-.ws-view-section{display:flex;flex-direction:column;gap:12px}.ws-view-section.hidden,.hidden{display:none}
-.section-card{background:var(--bg-card);border:1px solid var(--border);border-radius:6px;padding:12px;display:flex;flex-direction:column;gap:8px;transition:border-color .15s,opacity .15s}
-.section-card.dragging{opacity:.45;border:1px dashed var(--primary-light)}.section-card.drag-over{border-top:3px solid var(--primary-light)}
-.drag-handle{cursor:grab;color:var(--text-muted);font-size:.95rem;padding-right:6px;user-select:none}
-.section-title{font-size:.78rem;font-weight:700;text-transform:uppercase;color:var(--text-muted);letter-spacing:.5px;border-bottom:1px solid rgba(255,255,255,.06);padding-bottom:4px;display:flex;justify-content:space-between;align-items:center;gap:6px}
-.title-left{display:flex;align-items:center;gap:4px}
-.quick-baseline-btn{background:rgba(5,150,105,.18);border:1px solid var(--success);color:#6ee7b7;padding:2px 8px;border-radius:4px;font-size:.7rem;font-weight:600;cursor:pointer;text-transform:none}
-.quick-baseline-btn:hover{background:var(--success);color:#fff}
-.form-group{display:flex;flex-direction:column;gap:4px}.form-label{font-size:.76rem;font-weight:500;color:#cbd5e1;display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap}
-.prog-rec-banner{font-size:.72rem;background:rgba(59,130,246,.12);border:1px solid rgba(59,130,246,.35);color:#93c5fd;padding:5px 8px;border-radius:4px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
-.prog-rec-banner.warn{background:rgba(217,119,6,.15);border-color:rgba(217,119,6,.45);color:#fcd34d}
-.prog-rec-banner.danger{background:rgba(220,38,38,.15);border-color:rgba(220,38,38,.45);color:#fca5a5}
-.button-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:6px}
-.toggle-btn{background:var(--bg-dark);border:1px solid var(--border);color:var(--text-muted);padding:7px 8px;border-radius:4px;font-size:.78rem;cursor:pointer;text-align:center;font-weight:500;user-select:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.toggle-btn:hover{border-color:#475569;color:#f1f5f9}.toggle-btn.selected{background:var(--primary-light);color:#fff;border-color:var(--primary-light)}.toggle-btn.danger-selected{background:var(--danger);color:#fff;border-color:var(--danger)}.toggle-btn.warning-selected{background:var(--warning);color:#fff;border-color:var(--warning)}.toggle-btn.success-selected{background:var(--success);color:#fff;border-color:var(--success)}
-.plan-chip-bar{display:flex;flex-wrap:wrap;gap:5px}
-.plan-chip{background:rgba(59,130,246,.12);border:1px solid rgba(59,130,246,.4);color:#93c5fd;padding:3px 8px;border-radius:12px;font-size:.72rem;cursor:pointer;user-select:none}
-.plan-chip:hover{background:var(--primary-light);color:#fff}
-.cssrs-item-row{display:flex;justify-content:space-between;align-items:center;gap:8px;background:rgba(15,23,42,.5);padding:6px 8px;border-radius:4px;border:1px solid rgba(255,255,255,.04)}
-.cssrs-q-text{font-size:.76rem;color:#e2e8f0;line-height:1.25}.cssrs-yn-group{display:flex;gap:4px;flex-shrink:0}.cssrs-yn-btn{padding:4px 10px;font-size:.74rem;min-width:44px}
-.input-inline-row{display:flex;gap:8px;align-items:center}
-.input-inline-row select,.input-inline-row input,select.std-select{background:var(--bg-dark);border:1px solid var(--border);color:#fff;padding:6px 10px;border-radius:4px;font-size:.84rem;flex:1}
-textarea.clinical-input{width:100%;height:65px;background:var(--bg-dark);border:1px solid var(--border);border-radius:4px;color:#fff;padding:8px;font-size:.84rem;resize:vertical}
-.context-note-input{width:100%;background:rgba(15,23,42,.6);border:1px dashed var(--border);border-radius:4px;color:#e2e8f0;padding:6px 10px;font-size:.76rem;margin-top:2px}
-.context-note-input::placeholder{color:#64748b;font-style:italic}
-.checkbox-container{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;padding:4px 0}
-.checkbox-item{display:flex;align-items:center;gap:8px;font-size:.78rem;color:#cbd5e1;cursor:pointer}
-.weekly-snapshot-banner{background:rgba(59,130,246,.08);border:1px solid rgba(59,130,246,.3);border-radius:6px;padding:10px;font-size:.78rem;color:#cbd5e1;line-height:1.4}
-.med-item-card{background:rgba(15,23,42,.6);border:1px solid var(--border);border-radius:5px;padding:8px 10px;display:flex;flex-direction:column;gap:4px}
-.med-item-top{display:flex;justify-content:space-between;align-items:center;gap:6px}
-.med-name{font-size:.84rem;font-weight:700;color:#93c5fd}.med-meta{font-size:.74rem;color:#cbd5e1}
-.med-pearl{font-size:.72rem;color:#fbbf24;background:rgba(217,119,6,.12);border-left:2px solid var(--warning);padding:3px 7px;border-radius:2px}
-.lexicon-cat-badge{font-size:.65rem;padding:2px 6px;border-radius:4px;background:rgba(59,130,246,.2);color:#93c5fd;font-weight:600;text-transform:uppercase}
-.lexicon-phrase{font-size:.78rem;color:#f1f5f9;line-height:1.35}
-.output-pane{background:var(--bg-card);border-left:1px solid var(--border);display:flex;flex-direction:column;padding:14px;gap:10px;overflow:hidden}
-.output-header{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap}
-.output-header h2{font-size:.82rem;text-transform:uppercase;color:var(--text-muted);letter-spacing:.5px}
-.note-editor{flex:1;width:100%;background:var(--bg-dark);border:1px solid var(--border);border-radius:6px;padding:12px;font-family:"SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace;font-size:.8rem;line-height:1.48;color:#e2e8f0;resize:none;outline:none}
-.note-editor:focus{border-color:var(--primary-light)}.note-editor.manual-override{border-color:var(--warning);box-shadow:inset 0 0 0 1px rgba(217,119,6,.35)}
-.edit-status-bar{display:flex;justify-content:space-between;align-items:center;font-size:.72rem;color:var(--text-muted)}
-.toast{position:fixed;bottom:16px;right:16px;background:var(--success);color:#fff;padding:8px 14px;border-radius:6px;font-size:.82rem;font-weight:600;box-shadow:0 6px 18px rgba(0,0,0,.4);opacity:0;transform:translateY(10px);pointer-events:none;transition:all .2s;z-index:50}
-.toast.show{opacity:1;transform:translateY(0)}
-.modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.65);display:none;align-items:center;justify-content:center;z-index:40;padding:16px}
-.modal-backdrop.open{display:flex}
-.modal-card{background:var(--bg-card);border:1px solid var(--border);border-radius:8px;padding:16px;width:100%;max-width:450px;display:flex;flex-direction:column;gap:10px}
-.modal-card h3{font-size:.95rem;color:#f8fafc}.help-note{font-size:.72rem;color:var(--text-muted);line-height:1.35}
-@media(max-width:1024px){.main-container{grid-template-columns:1fr}.mobile-tabs{display:flex}.pane-hidden-mobile{display:none!important}}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CareSync — Simple Care Logger</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --border: #dce3ec;
+      --border-focus: #2563eb;
+      --text: #1e293b;
+      --text-muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --success: #16a34a;
+      --success-bg: #dcfce7;
+      --danger: #dc2626;
+      --danger-bg: #fee2e2;
+      --radius-lg: 12px;
+      --radius-md: 8px;
+      --radius-sm: 6px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 1.5rem 1rem;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Login Card */
+    .login-wrapper {
+      width: 100%;
+      max-width: 400px;
+      margin: auto;
+    }
+
+    .login-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 2rem;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.06);
+    }
+
+    .login-title {
+      font-size: 1.35rem;
+      font-weight: 700;
+      margin-bottom: 0.35rem;
+      color: var(--text);
+    }
+
+    .login-sub {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      margin-bottom: 1.5rem;
+    }
+
+    /* App Container */
+    .app-shell {
+      width: 100%;
+      max-width: 960px;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .topbar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 0.9rem 1.25rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+    }
+
+    .brand-area {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .brand-name {
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+
+    .save-pill {
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      background: var(--success-bg);
+      color: var(--success);
+    }
+
+    .user-area {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    /* Navigation Tabs */
+    .nav-tabs {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 0.55rem 1rem;
+      border-radius: var(--radius-md);
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn:hover {
+      color: var(--text);
+      border-color: #cbd5e1;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    /* Cards & Forms */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.35rem;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.1rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .card-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 0.9rem;
+      margin-bottom: 1rem;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      margin-bottom: 0.85rem;
+    }
+
+    .form-grid .field {
+      margin-bottom: 0;
+    }
+
+    label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    input, select, textarea {
+      width: 100%;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.6rem 0.75rem;
+      font-size: 0.92rem;
+      font-family: inherit;
+      color: var(--text);
+      transition: border-color 0.15s ease;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--border-focus);
+      background: #ffffff;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      align-items: center;
+    }
+
+    button {
+      background: var(--surface-soft);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.6rem 1rem;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    button:hover {
+      background: #eef2f6;
+    }
+
+    button.primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    button.primary:hover {
+      background: var(--primary-hover);
+    }
+
+    button.danger {
+      color: var(--danger);
+      border-color: #fecaca;
+      background: #fff5f5;
+    }
+
+    button.danger:hover {
+      background: var(--danger-bg);
+    }
+
+    button.sm {
+      padding: 0.35rem 0.65rem;
+      font-size: 0.8rem;
+    }
+
+    /* Tables */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+
+    th {
+      text-align: left;
+      padding: 0.65rem 0.8rem;
+      background: var(--surface-soft);
+      color: var(--text-muted);
+      font-weight: 600;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 0.65rem 0.8rem;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 2rem 1rem;
+      color: var(--text-muted);
+      font-size: 0.92rem;
+    }
+
+    .pre-box {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 0.85rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.8rem;
+      white-space: pre-wrap;
+      max-height: 260px;
+      overflow-y: auto;
+      margin-top: 0.75rem;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 1.25rem;
+      right: 1.25rem;
+      background: #1e293b;
+      color: #ffffff;
+      padding: 0.7rem 1.1rem;
+      border-radius: var(--radius-md);
+      font-size: 0.88rem;
+      font-weight: 500;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(10px);
+      transition: all 0.2s ease;
+      z-index: 50;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
 </head>
 <body>
+  <!-- SCREEN 1: SIMPLE STAFF LOGIN -->
+  <div id="login-screen" class="login-wrapper">
+    <div class="login-card">
+      <h1 class="login-title">CareSync Sign In</h1>
+      <p class="login-sub">Enter your name and staff PIN to log and save care updates.</p>
 
-<header>
-  <h1><span>Pediatric Psych Huddle Tracker</span><span class="version-pill">v5.2-PROG-LEVELS</span></h1>
-  <div class="header-controls">
-    <span id="censusBadge" class="header-badge">Census: 0</span>
-    <span id="syncPill" class="gh-status-pill dirty" title="Configure GitHub Queue & Local Safety Net">Local Buffer • GitHub Off</span>
-    <button class="btn btn-sm btn-secondary" id="btnGhConfig">GitHub Sync</button>
-    <button class="btn btn-sm btn-success" id="btnGhPushNow" disabled>Push Now</button>
-    <button class="btn btn-sm btn-secondary" id="btnExportAll">Copy Shift Report</button>
-    <button class="btn btn-sm btn-warning" id="btnNewShift">New Shift Reset</button>
+      <form id="login-form">
+        <div class="field">
+          <label for="login-name">Staff Name</label>
+          <input id="login-name" type="text" placeholder="e.g. Jordan Taylor, RN" required />
+        </div>
+        <div class="field">
+          <label for="login-pin">Staff PIN (Default: 1234)</label>
+          <input id="login-pin" type="password" inputmode="numeric" placeholder="••••" required />
+        </div>
+        <div id="login-error" class="hidden" style="color: var(--danger); font-size: 0.84rem; margin-bottom: 0.85rem;"></div>
+        <button type="submit" class="primary" style="width: 100%;">Sign In</button>
+      </form>
+    </div>
   </div>
-</header>
 
-<div class="mobile-tabs">
-  <button class="mobile-tab-btn active" data-pane="roster">1. Roster</button>
-  <button class="mobile-tab-btn" data-pane="form">2. Assessment</button>
-  <button class="mobile-tab-btn" data-pane="output">3. Clinical Note</button>
-</div>
+  <!-- SCREEN 2: MAIN CARE LOGGING WORKSPACE -->
+  <div id="app-screen" class="app-shell hidden">
+    <header class="topbar">
+      <div class="brand-area">
+        <span class="brand-name">CareSync</span>
+        <span id="save-status" class="save-pill">All changes saved</span>
+      </div>
+      <div class="user-area">
+        <span>Signed in as <strong id="current-user-label">Staff</strong></span>
+        <button id="btn-logout" class="sm">Sign Out</button>
+      </div>
+    </header>
 
-<div class="main-container">
-  <aside class="roster-pane" id="pane-roster">
-    <div class="roster-header">
-      <h2>Unit Roster <span id="activeUnitLabel">All Units</span></h2>
-      <div class="unit-tabs" id="unitTabs">
-        <button class="unit-tab-btn active" data-unit="ALL">All</button>
-        <button class="unit-tab-btn" data-unit="600">600</button>
-        <button class="unit-tab-btn" data-unit="700">700</button>
-        <button class="unit-tab-btn" data-unit="800">800</button>
-        <button class="unit-tab-btn" data-unit="900">900</button>
-      </div>
-      <input type="text" id="searchInput" class="search-box" placeholder="Filter by initials or room...">
-      <div class="action-row">
-        <button class="btn btn-sm btn-success" id="btnOpenAdd">+ Admit</button>
-        <button class="btn btn-sm btn-secondary" id="btnOpenEdit">Edit</button>
-        <button class="btn btn-sm btn-danger" id="btnDischarge">Discharge</button>
-      </div>
-    </div>
-    <div class="roster-list" id="rosterList"></div>
-  </aside>
+    <nav class="nav-tabs" aria-label="Sections">
+      <button class="tab-btn active" data-tab="updates">Care Updates</button>
+      <button class="tab-btn" data-tab="residents">Residents</button>
+      <button class="tab-btn" data-tab="settings">Settings &amp; Backup</button>
+    </nav>
 
-  <main class="form-pane" id="pane-form">
-    <div class="workspace-switcher">
-      <button class="ws-pill-btn active" data-ws="huddle">Daily Huddle</button>
-      <button class="ws-pill-btn" data-ws="safety">Safety &amp; C-SSRS</button>
-      <button class="ws-pill-btn" data-ws="meds">Meds &amp; Lexicomp</button>
-      <button class="ws-pill-btn" data-ws="lexicon">Clinical Lexicon</button>
-      <button class="ws-pill-btn" data-ws="weekly">Weekly MDT</button>
-    </div>
+    <!-- TAB 1: CARE UPDATES (SHIFT LOGS & MDT SUMMARIES) -->
+    <section id="tab-updates" class="card">
+      <div class="card-header">
+        <h2 class="card-title">Log a New Care Update</h2>
+      </div>
 
-    <div id="patientHeaderCard" class="section-card" style="flex-direction:row;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
-      <div>
-        <div id="activePatientTitle" style="font-weight:700;font-size:.95rem">No Patient Selected</div>
-        <div id="activePatientSub" style="font-size:.75rem;color:var(--text-muted)">Select or admit a resident from the roster</div>
-      </div>
-      <div style="display:flex;gap:6px;flex-wrap:wrap">
-        <button class="btn btn-xs btn-primary" id="btnLogShiftHeader" title="Save current shift snapshot to 7-day MDT history">+ Log Shift</button>
-        <button class="btn btn-xs btn-secondary" id="btnHeaderEdit">Edit Info</button>
-        <button class="quick-baseline-btn" id="btnBaselineAll">Set All Baseline</button>
-      </div>
-    </div>
-
-    <div id="ws-huddle" class="ws-view-section"></div>
-    <div id="ws-safety" class="ws-view-section hidden"></div>
-
-    <div id="ws-meds" class="ws-view-section hidden">
-      <div class="section-card">
-        <div class="section-title"><span>Active Resident Medications &amp; PRNs</span><span style="font-size:.68rem;font-weight:400">Included in Clinical Note</span></div>
-        <div class="input-inline-row" style="flex-wrap:wrap">
-          <input type="text" id="medNameInput" list="lexiMedList" placeholder="Medication (e.g., Hydroxyzine, Guanfacine)">
-          <datalist id="lexiMedList"></datalist>
-          <input type="text" id="medRegimenInput" placeholder="Regimen / PRN status (e.g., Scheduled AM / PRN)">
-          <button class="btn btn-sm btn-success" id="btnAddMed">+ Add</button>
-        </div>
-        <div id="patientMedList" style="display:flex;flex-direction:column;gap:6px"></div>
-        <input type="text" class="context-note-input" data-text="medNote" placeholder="PRN effectiveness, side effects, or adherence notes...">
-      </div>
-      <div class="section-card">
-        <div class="section-title"><span>Lexicomp Pediatric Psych Quick-Lookup</span><a href="https://online.lexi.com/" target="_blank" rel="noopener noreferrer" class="btn btn-xs btn-secondary" style="text-decoration:none">Open Lexicomp ↗</a></div>
-        <input type="text" id="lexiSearchInput" class="search-box" style="margin:0" placeholder="Search pediatric psych agent, class, monitoring, or black box...">
-        <div id="lexiResultsList" style="display:flex;flex-direction:column;gap:6px;max-height:280px;overflow-y:auto"></div>
-      </div>
-    </div>
-
-    <div id="ws-lexicon" class="ws-view-section hidden">
-      <div class="section-card">
-        <div class="section-title"><span>Custom Clinical Lexicon Entry</span><span style="font-size:.68rem;font-weight:400">Buffered locally &amp; pushed to GitHub</span></div>
-        <div class="input-inline-row" style="flex-wrap:wrap">
-          <select id="lexiconNewCat" style="max-width:160px">
-            <option value="De-escalation">De-escalation</option>
-            <option value="MSE & Affect">MSE &amp; Affect</option>
-            <option value="Safety & Risk">Safety &amp; Risk</option>
-            <option value="Milieu & Coping">Milieu &amp; Coping</option>
-            <option value="MDT & Handoff">MDT &amp; Handoff</option>
-          </select>
-          <input type="text" id="lexiconNewPhrase" placeholder="Add standardized clinical phrasing...">
-          <button class="btn btn-sm btn-success" id="btnAddLexicon">+ Save Phrase</button>
-        </div>
-      </div>
-      <div class="section-card">
-        <div class="section-title">
-          <span>Pediatric Psychiatric Charting Lexicon</span>
-          <select id="lexiconTargetSelect" class="std-select" style="max-width:185px;padding:3px 6px;font-size:.74rem">
-            <option value="noteEditor">Insert into: Clinical Note</option>
-            <option value="mseNote">Insert into: MSE / Milieu Note</option>
-            <option value="acuityNote">Insert into: Acuity / BERT Note</option>
-            <option value="safetyNote">Insert into: Safety Formulation</option>
-            <option value="planNote">Insert into: Shift Plan Note</option>
-          </select>
-        </div>
-        <div class="input-inline-row" style="flex-wrap:wrap">
-          <input type="text" id="lexiconSearchInput" placeholder="Search clinical terminology or phrases...">
-          <select id="lexiconCatFilter" style="max-width:155px">
-            <option value="ALL">All Categories</option>
-            <option value="De-escalation">De-escalation</option>
-            <option value="MSE & Affect">MSE &amp; Affect</option>
-            <option value="Safety & Risk">Safety &amp; Risk</option>
-            <option value="Milieu & Coping">Milieu &amp; Coping</option>
-            <option value="MDT & Handoff">MDT &amp; Handoff</option>
-          </select>
-        </div>
-        <div id="lexiconList" style="display:flex;flex-direction:column;gap:6px;max-height:320px;overflow-y:auto"></div>
-      </div>
-    </div>
-
-    <div id="ws-weekly" class="ws-view-section hidden">
-      <div class="weekly-snapshot-banner" id="weeklySnapshotText"></div>
-      <div class="section-card">
-        <div class="section-title">
-          <span>7-Day Shift History Log (<span id="weeklyLogCount">0</span>/7 Days)</span>
-          <div style="display:flex;gap:5px">
-            <button class="btn btn-xs btn-primary" id="btnLogShiftWeekly">+ Log Today's Shift</button>
-            <button class="btn btn-xs btn-success" id="btnGenWeeklyMdt">Compile 7-Day MDT Note</button>
+      <form id="update-form">
+        <div class="form-grid">
+          <div class="field">
+            <label for="upd-type">Update Type</label>
+            <select id="upd-type">
+              <option value="Shift Log">Shift Log</option>
+              <option value="MDT Summary">MDT Summary</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="upd-resident">Resident</label>
+            <select id="upd-resident" required></select>
+          </div>
+          <div class="field">
+            <label for="upd-shift">Shift / Time Window</label>
+            <select id="upd-shift">
+              <option value="Day">Day Shift</option>
+              <option value="Evening">Evening Shift</option>
+              <option value="Night">Night Shift</option>
+              <option value="MDT Review">MDT Review Meeting</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="upd-date">Date</label>
+            <input id="upd-date" type="date" required />
           </div>
         </div>
-        <div id="weeklyLogList" style="display:flex;flex-direction:column;gap:6px;max-height:220px;overflow-y:auto"></div>
+
+        <div class="field">
+          <label for="upd-notes">Update Notes &amp; Outcomes</label>
+          <textarea id="upd-notes" rows="3" placeholder="Enter shift observations, care actions, or MDT decisions..." required></textarea>
+        </div>
+
+        <div class="btn-row">
+          <button type="submit" class="primary">Save Update</button>
+        </div>
+      </form>
+
+      <div class="card-header" style="margin-top: 1.75rem;">
+        <h3 class="card-title">Saved Care Updates (<span id="updates-count">0</span>)</h3>
       </div>
-      <div class="section-card">
-        <div class="section-title"><span>7-Day Treatment &amp; Family Focus</span></div>
-        <div class="form-group">
-          <label class="form-label">Weekly Goal Progress</label>
-          <div class="button-grid" data-field="weeklyProgress">
-            <button class="toggle-btn" data-val="Advancing">Advancing</button>
-            <button class="toggle-btn" data-val="Steady / Baseline">Steady</button>
-            <button class="toggle-btn warning-style" data-val="Regression">Regression</button>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Date &amp; Shift</th>
+              <th>Type</th>
+              <th>Resident</th>
+              <th>Notes</th>
+              <th>Logged By</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="updates-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB 2: RESIDENTS -->
+    <section id="tab-residents" class="card hidden">
+      <div class="card-header">
+        <h2 class="card-title">Add Resident</h2>
+      </div>
+
+      <form id="resident-form">
+        <div class="form-grid">
+          <div class="field">
+            <label for="res-id">Resident ID</label>
+            <input id="res-id" type="text" placeholder="e.g. RES-102" required />
+          </div>
+          <div class="field">
+            <label for="res-name">Full Name</label>
+            <input id="res-name" type="text" placeholder="e.g. Alex Rivera" required />
+          </div>
+          <div class="field">
+            <label for="res-unit">Unit / Room</label>
+            <input id="res-unit" type="text" placeholder="e.g. North-4B" />
+          </div>
+          <div class="field">
+            <label for="res-care">Care Level</label>
+            <select id="res-care">
+              <option value="Standard">Standard</option>
+              <option value="High">High</option>
+              <option value="Intensive">Intensive</option>
+            </select>
           </div>
         </div>
-        <div class="form-group">
-          <label class="form-label">Family / Guardian Contact &amp; Pass Status</label>
-          <input type="text" class="context-note-input" data-text="familyNote" placeholder="e.g., Mother updated at 1400; therapeutic pass approved for Saturday...">
-        </div>
-        <div class="form-group">
-          <label class="form-label">Multidisciplinary Team (MDT) Note</label>
-          <textarea class="clinical-input" data-text="mdtNote" placeholder="Psychiatry med adjustments, therapy focus, school report..."></textarea>
-        </div>
+        <button type="submit" class="primary">Save Resident</button>
+      </form>
+
+      <div class="card-header" style="margin-top: 1.75rem;">
+        <h3 class="card-title">Resident Directory (<span id="residents-count">0</span>)</h3>
       </div>
-    </div>
-  </main>
 
-  <section class="output-pane" id="pane-output">
-    <div class="output-header">
-      <h2>Clinical Note (Editable)</h2>
-      <div style="display:flex;gap:6px">
-        <button class="btn btn-xs btn-warning hidden" id="btnSyncNote" title="Discard manual edits and re-sync from form">Re-Sync</button>
-        <button class="btn btn-xs btn-secondary" id="btnToggleFormat">Format: SOAP</button>
-        <button class="btn btn-xs btn-success" id="btnCopyNote">Copy Note</button>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Full Name</th>
+              <th>Unit / Room</th>
+              <th>Care Level</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="residents-tbody"></tbody>
+        </table>
       </div>
-    </div>
-    <textarea class="note-editor" id="noteEditor" spellcheck="true" aria-label="Editable Clinical Note"></textarea>
-    <div class="edit-status-bar">
-      <span id="noteModeLabel">Auto-synced with assessment form</span>
-      <span id="localExpiryLabel">Safety net: Standby</span>
-    </div>
-  </section>
-</div>
+    </section>
 
-<div class="modal-backdrop" id="patientModal">
-  <div class="modal-card">
-    <h3 id="patientModalTitle">Admit New Resident</h3>
-    <div class="input-inline-row">
-      <input type="text" id="modalInitials" placeholder="Initials (e.g., J.D.)" maxlength="8">
-      <select id="modalUnit"><option value="600">Unit 600</option><option value="700">Unit 700</option><option value="800">Unit 800</option><option value="900">Unit 900</option></select>
-      <input type="text" id="modalRoom" placeholder="Room (e.g., 604B)" maxlength="10">
-    </div>
-    <div class="input-inline-row">
-      <input type="number" id="modalAge" placeholder="Age (6-17)" min="5" max="18">
-      <select id="modalObs"><option value="Standard">Standard Obs</option><option value="Q15">Q15 Checks</option><option value="LOS">Line of Sight (LOS)</option><option value="1:1">1:1 Constant</option></select>
-    </div>
-    <input type="text" id="modalDx" class="search-box" style="margin:0" placeholder="Primary Dx / Focus (e.g., MDD, PTSD)">
-    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:4px">
-      <button class="btn btn-sm btn-secondary" id="btnCancelModal">Cancel</button>
-      <button class="btn btn-sm btn-success" id="btnSaveModal">Save Resident</button>
-    </div>
+    <!-- TAB 3: SETTINGS, BACKUP & SHAREPOINT EXPORT -->
+    <section id="tab-settings" class="card hidden">
+      <div class="card-header">
+        <h2 class="card-title">Settings, Backup &amp; SharePoint Export</h2>
+      </div>
+
+      <form id="settings-form">
+        <div class="form-grid">
+          <div class="field">
+            <label for="set-pin">Staff Sign-In PIN</label>
+            <input id="set-pin" type="text" inputmode="numeric" required />
+          </div>
+          <div class="field">
+            <label for="set-sp-site">SharePoint Site ID (Optional)</label>
+            <input id="set-sp-site" type="text" placeholder="contoso.sharepoint.com,site-id" />
+          </div>
+          <div class="field">
+            <label for="set-sp-res-list">SharePoint Resident List</label>
+            <input id="set-sp-res-list" type="text" placeholder="Residents_Master" />
+          </div>
+          <div class="field">
+            <label for="set-sp-log-list">SharePoint Updates List</label>
+            <input id="set-sp-log-list" type="text" placeholder="Care_Updates" />
+          </div>
+        </div>
+        <div class="btn-row">
+          <button type="submit" class="primary">Save Settings</button>
+        </div>
+      </form>
+
+      <div class="card-header" style="margin-top: 1.75rem;">
+        <h3 class="card-title">Backup &amp; SharePoint Migration Export</h3>
+      </div>
+      <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 0.85rem;">
+        Your records save automatically in this browser. Use the buttons below to copy a backup or generate a SharePoint-ready JSON export.
+      </p>
+
+      <div class="btn-row">
+        <button id="btn-copy-backup">Copy Full Backup JSON</button>
+        <button id="btn-preview-sp">Preview SharePoint Export</button>
+        <button id="btn-clear-all" class="danger">Reset Demo Data</button>
+      </div>
+
+      <pre id="export-preview" class="pre-box hidden"></pre>
+    </section>
   </div>
-</div>
 
-<div class="modal-backdrop" id="ghModal">
-  <div class="modal-card">
-    <h3>GitHub Timed Sync Queue &amp; Local Safety Net</h3>
-    <p class="help-note">Changes save immediately to a temporary local safety-net buffer, hold in the sync queue for your delay window, then auto-push to GitHub. Use <strong>Push Now</strong> anytime for immediate commit.</p>
-    <div class="input-inline-row"><input type="text" id="ghOwner" placeholder="Owner / Username"><input type="text" id="ghRepo" placeholder="Repository Name"></div>
-    <div class="input-inline-row"><input type="text" id="ghPath" placeholder="File Path" value="data/huddle-census.json"><input type="text" id="ghBranch" placeholder="Branch" value="main" style="max-width:110px"></div>
-    <input type="password" id="ghToken" class="search-box" style="margin:0" placeholder="GitHub Personal Access Token (Contents: Read & Write)">
-    <div class="input-inline-row">
-      <label class="form-label" style="flex:1">Auto-Push Queue Hold Time:</label>
-      <select id="queueHoldSelect" style="max-width:195px"><option value="15">15 Seconds (Rapid)</option><option value="60" selected>1 Minute (Recommended)</option><option value="180">3 Minutes</option><option value="300">5 Minutes</option><option value="600">10 Minutes</option></select>
-    </div>
-    <div class="input-inline-row">
-      <label class="form-label" style="flex:1">Local Safety-Net Retention:</label>
-      <select id="localTtlSelect" style="max-width:195px"><option value="4">4 Hours (Half-Shift)</option><option value="8" selected>8 Hours (1 Shift)</option><option value="12">12 Hours (Long Shift)</option><option value="24">24 Hours (Full Day)</option></select>
-    </div>
-    <label class="checkbox-item"><input type="checkbox" id="ghAutoSync" checked><span>Enable automatic timed queue push to GitHub</span></label>
-    <div id="ghModalStatus" class="help-note" style="color:#93c5fd">Status: Local Safety Net Active • GitHub Disconnected</div>
-    <div style="display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap;margin-top:4px">
-      <div style="display:flex;gap:6px"><button class="btn btn-sm btn-danger" id="btnPurgeLocal">Purge Local</button><button class="btn btn-sm btn-secondary" id="btnGhDisconnect">Disconnect</button></div>
-      <div style="display:flex;gap:6px"><button class="btn btn-sm btn-secondary" id="btnCancelGh">Close</button><button class="btn btn-sm btn-primary" id="btnGhPull">Pull Repo</button><button class="btn btn-sm btn-success" id="btnGhConnectPush">Connect &amp; Push</button></div>
-    </div>
-  </div>
-</div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-<div class="toast" id="toast">Copied to clipboard</div>
+  <script>
+    const STORAGE_KEY = "caresync_simple_v1";
 
-<script>
-(() => {
-  'use strict';
-
-  const BUFFER_KEY = 'peds_psych_huddle_safetynet_v5_2', GH_META_KEY = 'peds_psych_gh_meta_v5_2';
-  const UNITS = ['600', '700', '800', '900'], FORMATS = ['SOAP', 'DARP', 'WEEKLY_MDT'];
-
-  const LEXICOMP_DB = [
-    { name: 'Fluoxetine (Prozac)', drugClass: 'SSRI Antidepressant', monitoring: 'Suicidality (Black Box), activation/agitation, growth/weight, serotonin syndrome', pearl: 'FDA-approved for pediatric MDD (≥8y) & OCD (≥7y); long half-life reduces withdrawal.' },
-    { name: 'Sertraline (Zoloft)', drugClass: 'SSRI Antidepressant', monitoring: 'Suicidality (Black Box), GI upset, restlessness/akathisia, sleep changes', pearl: 'FDA-approved for pediatric OCD (≥6y); administer with food if GI distress occurs.' },
-    { name: 'Escitalopram (Lexapro)', drugClass: 'SSRI Antidepressant', monitoring: 'Suicidality (Black Box), QTc prolongation (high risk/comorbidities), mood activation', pearl: 'FDA-approved for MDD (≥12y) & GAD (≥7y).' },
-    { name: 'Risperidone (Risperdal)', drugClass: 'Atypical Antipsychotic', monitoring: 'AIMS/EPS, weight/BMI, fasting glucose & lipids, prolactin (galactorrhea/gynecomastia)', pearl: 'FDA-approved for autism-related irritability (≥5y), bipolar mania (≥10y), schizophrenia (≥13y).' },
-    { name: 'Aripiprazole (Abilify)', drugClass: 'Atypical Antipsychotic', monitoring: 'Akathisia/restlessness, AIMS/EPS, metabolic panel, impulse control', pearl: 'Lower prolactin elevation than risperidone; monitor closely for early akathisia.' },
-    { name: 'Quetiapine (Seroquel)', drugClass: 'Atypical Antipsychotic', monitoring: 'Orthostatic hypotension, sedation, metabolic syndrome, QTc, suicidality', pearl: 'Significant sedation and metabolic weight gain; check orthostatic vitals on titration.' },
-    { name: 'Olanzapine (Zyprexa)', drugClass: 'Atypical Antipsychotic', monitoring: 'Rapid weight gain, fasting lipids/glucose, hepatic transaminases, sedation', pearl: 'Second-line in youth due to high metabolic/weight gain risk.' },
-    { name: 'Guanfacine ER (Intuniv)', drugClass: 'Alpha-2A Adrenergic Agonist', monitoring: 'BP & HR (hypotension/bradycardia), somnolence; DO NOT abruptly discontinue', pearl: 'Taper off to prevent rebound hypertension; swallow ER tablets whole.' },
-    { name: 'Clonidine ER (Kapvay)', drugClass: 'Alpha-2 Adrenergic Agonist', monitoring: 'BP & HR, marked sedation, rebound hypertension on abrupt stop', pearl: 'Often utilized for ADHD hyperarousal, tics, or trauma-related sleep disturbance.' },
-    { name: 'Hydroxyzine (Vistaril)', drugClass: 'Antihistamine (Anxiolytic PRN)', monitoring: 'Sedation, anticholinergic effects (dry mouth, urinary retention), QTc prolongation', pearl: 'Common non-benzodiazepine PRN for acute pediatric anxiety/agitation.' },
-    { name: 'Diphenhydramine (Benadryl)', drugClass: 'Antihistamine (PRN / EPS)', monitoring: 'Paradoxical excitation in youth, anticholinergic delirium, sedation', pearl: 'Watch for paradoxical agitation in younger children; used for acute dystonia/agitation.' },
-    { name: 'Lorazepam (Ativan)', drugClass: 'Benzodiazepine (Acute Agitation PRN)', monitoring: 'Respiratory depression, oversedation, paradoxical disinhibition in youth', pearl: 'Reserve for severe acute agitation; monitor airway/respirations closely.' },
-    { name: 'Lithium Carbonate', drugClass: 'Mood Stabilizer', monitoring: 'Serum trough levels, BMP (renal), TSH (thyroid), hydration/sodium status, tremor', pearl: 'Narrow therapeutic index; dehydration or NSAIDs can precipitate lithium toxicity.' },
-    { name: 'Divalproex (Depakote)', drugClass: 'Mood Stabilizer / Anticonvulsant', monitoring: 'Serum valproate level, LFTs, CBC/platelets, ammonia (if lethargic), teratogenicity', pearl: 'Black Box: hepatotoxicity, pancreatitis, fetal risk.' },
-    { name: 'Trazodone', drugClass: 'Serotonin Modulator (Sleep)', monitoring: 'Orthostatic hypotension, morning grogginess, priapism (rare), suicidality', pearl: 'Frequently prescribed off-label for pediatric insomnia; administer shortly before bedtime.' },
-    { name: 'Melatonin', drugClass: 'Chronobiotic Supplement', monitoring: 'Morning drowsiness, vivid dreams, timing relative to dim-light onset', pearl: 'Non-habit-forming circadian support for delayed sleep phase.' }
-  ];
-
-  const DEFAULT_LEXICON = [
-    { id: 'lx1', cat: 'De-escalation', phrase: 'Resident responded positively to verbal redirection, low-stimulation environment, and guided breathing without physical intervention.' },
-    { id: 'lx2', cat: 'De-escalation', phrase: 'Exhibiting escalating psychomotor agitation and verbal hostility; offered sensory room and coping menu with successful de-escalation.' },
-    { id: 'lx3', cat: 'MSE & Affect', phrase: 'Alert and oriented x4; affect constricted but congruent with stated mood; thought process linear, logical, and goal-directed.' },
-    { id: 'lx4', cat: 'MSE & Affect', phrase: 'Affect labile with low frustration tolerance during peer transitions; denied auditory/visual hallucinations or paranoid ideation.' },
-    { id: 'lx5', cat: 'Safety & Risk', phrase: 'Denies active suicidal ideation, intent, or plan; contracts for safety and identifies trusted unit staff to approach if distressed.' },
-    { id: 'lx6', cat: 'Safety & Risk', phrase: 'Environment swept for contraband/sharps; continuous visual monitoring maintained per clinical safety protocol.' },
-    { id: 'lx7', cat: 'Milieu & Coping', phrase: 'Actively participated in psychoeducational group; demonstrated appropriate peer boundaries and utilized DBT TIPP skills.' },
-    { id: 'lx8', cat: 'Milieu & Coping', phrase: 'Remained in bedroom for duration of structured group; accepted 1:1 staff check-in and completed ADLs with prompting.' },
-    { id: 'lx9', cat: 'MDT & Handoff', phrase: 'Case reviewed in interdisciplinary huddle; psychiatry and primary therapist updated regarding sleep architecture and PRN utilization.' }
-  ];
-
-  const HUDDLE_CARDS = [
-    {
-      id: 'acuity', title: 'Observation, Acuity & Programming Level', baseline: { obs: 'Standard', bert: 'None', programming: 'Full Programming' },
-      groups: [
-        { label: 'Observation Level', field: 'obs', options: [['Standard','success-selected'],['Q15','selected'],['LOS','warning-selected'],['1:1','danger-selected']] },
-        { label: 'BERT / Behavioral Escalation (Last 24h)', field: 'bert', options: [['None','success-selected'],['De-escalated','warning-selected'],['BERT - Restraint/Hold','danger-selected'],['BERT - Seclusion','danger-selected']] },
-        { label: 'Programming Level (Behavior-Driven)', field: 'programming', showRec: true, options: [['Full Programming','success-selected'],['Unit Programming','warning-selected'],['In-Building Programming','danger-selected']] }
+    const DEFAULT_STATE = {
+      settings: {
+        staffPin: "1234",
+        sharepointSiteId: "contoso.sharepoint.com,9f1a2b3c-0001,4d5e6f7a-0002",
+        residentList: "Residents_Master",
+        updatesList: "Care_Updates"
+      },
+      residents: [
+        { id: "RES-101", name: "Alex Rivera", unit: "North-4B", careLevel: "High" },
+        { id: "RES-102", name: "Samira Patel", unit: "East-2A", careLevel: "Standard" }
       ],
-      noteField: 'acuityNote', notePlaceholder: 'Specify triggers, duration, or PRN response...'
-    },
-    {
-      id: 'mse', title: 'Affect, Mood & Milieu Participation', baseline: { mood: 'Euthymic', milieu: 'Engaged', sleep: 'Adequate (7-9h)' },
-      groups: [
-        { label: 'Observed Mood / Affect', field: 'mood', options: [['Euthymic','success-selected'],['Anxious','warning-selected'],['Irritable','warning-selected'],['Dysphoric','warning-selected'],['Labile','danger-selected']] },
-        { label: 'Milieu & Group Engagement', field: 'milieu', options: [['Engaged','success-selected'],['Selective','selected'],['Withdrawn','warning-selected'],['Disruptive','danger-selected']] },
-        { label: 'Sleep & Nutrition', field: 'sleep', options: [['Adequate (7-9h)','success-selected'],['Fragmented','warning-selected'],['Insomnia (<5h)','danger-selected'],['Poor PO Intake','warning-selected']] }
-      ],
-      noteField: 'mseNote', notePlaceholder: 'Peer interactions, school attendance, coping skills used...'
-    },
-    {
-      id: 'plan', title: 'Shift Interventions & Plan', baseline: { interventions: ['Milieu Support', 'Coping Skills'] },
-      multiField: 'interventions',
-      multiOptions: ['Milieu Support', 'Coping Skills', '1:1 Processing', 'Sensory Room', 'PRN Administered', 'Safety Plan Review'],
-      chips: ['Continue current observation level.', 'Reinforce DBT distress tolerance skills.', 'Monitor peer boundaries.', 'Notify MD if agitation escalates.'],
-      noteField: 'planNote', notePlaceholder: 'Specific shift focus or handoff items...'
-    }
-  ];
-
-  const CSSRS_QUESTIONS = [
-    { key: 'q1', text: '1. Wish to be dead / go to sleep and not wake up?', short: 'Q1: Wish to be dead' },
-    { key: 'q2', text: '2. Non-specific active suicidal thoughts?', short: 'Q2: Non-specific active SI' },
-    { key: 'q3', text: '3. Active SI with any methods (no intent)?', short: 'Q3: Active SI w/ methods (no intent)' },
-    { key: 'q4', text: '4. Active SI with some intent to act?', short: 'Q4: Active SI w/ some intent' },
-    { key: 'q5', text: '5. Active SI with specific plan & intent?', short: 'Q5: Active SI w/ specific plan & intent' },
-    { key: 'q6', text: '6. Recent suicidal behavior / preparatory acts?', short: 'Q6: Recent suicidal behavior / preparatory acts' }
-  ];
-
-  // Auto-evaluate recommended programming level based on current + 7-day behavioral patterns (BERTs, self-harm, elopement, acute SI)
-  function getRecommendedProgramming(p) {
-    if (!p) return { level: 'Full Programming', reasons: [], tone: '' };
-    const reasons = [];
-    const logs = p.weeklyLog || [];
-    const prec = p.precautions || [];
-    const textBlob = [p.acuityNote, p.safetyNote, p.mseNote, p.planNote, ...logs.map(l => l.note)].join(' ').toLowerCase();
-
-    const activeBertHold = p.bert && (p.bert.includes('Restraint') || p.bert.includes('Seclusion'));
-    const recentBerts = logs.filter(l => l.bert && (l.bert.includes('Restraint') || l.bert.includes('Seclusion')));
-    const anyRecentEscalation = (p.bert && p.bert !== 'None') || logs.some(l => l.bert && l.bert !== 'None');
-    const hasElopement = prec.includes('Elopement Risk') || /\belop(e|ed|ing|ement)\b/.test(textBlob);
-    const hasSelfHarm = prec.includes('Self-Harm / Sharps') || prec.includes('Suicide Precautions') || /\b(self[- ]?harm|cutting|sharps|ligature|attempt)\b/.test(textBlob);
-    const highCssrs = ['q3', 'q4', 'q5', 'q6'].some(k => p.cssrs?.[k] === 'Yes') || logs.some(l => (l.cssrsPos || 0) >= 3);
-
-    if (activeBertHold || recentBerts.length >= 2 || hasElopement || highCssrs || p.obs === '1:1') {
-      if (activeBertHold) reasons.push(`24h ${p.bert}`);
-      if (recentBerts.length >= 2) reasons.push(`${recentBerts.length} BERT holds/seclusions in 7d`);
-      if (hasElopement) reasons.push('elopement risk/attempt');
-      if (highCssrs) reasons.push('high C-SSRS ideation/behavior');
-      if (p.obs === '1:1') reasons.push('1:1 constant obs');
-      return { level: 'In-Building Programming', reasons, tone: 'danger' };
-    }
-
-    if (anyRecentEscalation || recentBerts.length === 1 || hasSelfHarm || p.obs === 'LOS' || p.milieu === 'Disruptive') {
-      if (anyRecentEscalation) reasons.push('recent BERT / behavioral escalation');
-      if (hasSelfHarm) reasons.push('self-harm / suicide precautions');
-      if (p.obs === 'LOS') reasons.push('LOS observation');
-      if (p.milieu === 'Disruptive') reasons.push('disruptive milieu behavior');
-      return { level: 'Unit Programming', reasons, tone: 'warn' };
-    }
-
-    return { level: 'Full Programming', reasons: ['No recent BERTs, self-harm, or elopement patterns'], tone: '' };
-  }
-
-  const defaultPatient = (id, initials, unit, room, age, obs, dx, meds = [], weeklyLog = [], programming = null) => {
-    const base = {
-      id, initials, unit: UNITS.includes(unit) ? unit : '600', room, age, dx,
-      obs: obs || 'Standard', bert: 'None', programming: programming || 'Full Programming',
-      mood: 'Euthymic', milieu: 'Engaged', sleep: 'Adequate (7-9h)',
-      interventions: ['Milieu Support'], precautions: [],
-      cssrs: { q1: 'No', q2: 'No', q3: 'No', q4: 'No', q5: 'No', q6: 'No' },
-      meds, weeklyLog, weeklyProgress: 'Steady / Baseline',
-      acuityNote: '', mseNote: '', planNote: '', safetyNote: '', medNote: '', familyNote: '', mdtNote: '', customNote: null
+      updates: [
+        {
+          id: "UPD-1001",
+          type: "Shift Log",
+          residentId: "RES-101",
+          residentName: "Alex Rivera",
+          shift: "Day",
+          date: "2026-12-08",
+          notes: "Morning vitals stable; completed physical therapy session.",
+          author: "Jordan Taylor, RN",
+          savedAt: "2026-12-08T08:30:00.000Z"
+        }
+      ]
     };
-    if (!programming) base.programming = getRecommendedProgramming(base).level;
-    return base;
-  };
 
-  let state = {
-    patients: [
-      defaultPatient('p1', 'A.M.', '600', '601A', 14, 'Q15', 'MDD, Generalized Anxiety',
-        [{ name: 'Fluoxetine (Prozac)', regimen: 'Scheduled AM' }, { name: 'Hydroxyzine (Vistaril)', regimen: 'PRN Anxiety/Agitation' }],
-        [
-          { date: '12/02', obs: 'Q15', mood: 'Anxious', milieu: 'Selective', sleep: 'Fragmented', bert: 'None', cssrsPos: 0, note: 'Adjusted to unit routine; used breathing skills.' },
-          { date: '12/03', obs: 'Q15', mood: 'Euthymic', milieu: 'Engaged', sleep: 'Adequate (7-9h)', bert: 'None', cssrsPos: 0, note: 'Participated in DBT group and peer check-in.' }
-        ], 'Full Programming'
-      ),
-      defaultPatient('p2', 'K.R.', '700', '703B', 12, 'LOS', 'DMDD, Trauma History',
-        [{ name: 'Guanfacine ER (Intuniv)', regimen: 'Scheduled AM' }, { name: 'Risperidone (Risperdal)', regimen: 'Scheduled BID' }],
-        [
-          { date: '12/03', obs: 'LOS', mood: 'Irritable', milieu: 'Selective', sleep: 'Adequate (7-9h)', bert: 'De-escalated', cssrsPos: 0, note: 'Verbal frustration during transition; redirected to sensory room.' }
-        ], 'Unit Programming'
-      ),
-      defaultPatient('p3', 'T.L.', '800', '806A', 16, 'Standard', 'Bipolar II, Stable', [{ name: 'Aripiprazole (Abilify)', regimen: 'Scheduled Daily' }], [], 'Full Programming'),
-      defaultPatient('p4', 'J.S.', '900', '902A', 15, '1:1', 'Acute SI, PTSD', [{ name: 'Sertraline (Zoloft)', regimen: 'Scheduled AM' }, { name: 'Trazodone', regimen: 'Scheduled HS' }], [], 'In-Building Programming')
-    ],
-    activeId: 'p1', selectedUnit: 'ALL', noteFormat: 'SOAP', cardOrder: ['acuity', 'mse', 'plan'], lexicon: [...DEFAULT_LEXICON]
-  };
-
-  const gh = { owner: '', repo: '', path: 'data/huddle-census.json', branch: 'main', token: '', sha: null, autoSync: true, holdSeconds: 60, ttlHours: 8, connected: false, syncing: false, dirty: false, pushDueAt: null, expiresAt: null, timer: null, cdInt: null };
-  let modalMode = 'add';
-
-  const $ = (s, r = document) => r.querySelector(s);
-  const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
-
-  function showToast(msg) {
-    const t = $('#toast'); t.textContent = msg; t.classList.add('show');
-    clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('show'), 2200);
-  }
-
-  function fmtCountdown(ms) {
-    const sec = Math.max(0, Math.ceil(ms / 1000)), m = Math.floor(sec / 60), s = sec % 60;
-    return m > 0 ? `${m}m ${String(s).padStart(2, '0')}s` : `${s}s`;
-  }
-
-  function updateStatusUI(customMsg, cls) {
-    const pill = $('#syncPill'), exp = $('#localExpiryLabel');
-    if (gh.expiresAt) {
-      const mins = Math.max(0, Math.round((gh.expiresAt - Date.now()) / 60000));
-      exp.textContent = mins > 0 ? `Safety net expires in ${Math.floor(mins / 60)}h ${mins % 60}m` : 'Safety net expired';
-    } else exp.textContent = 'Safety net: Standby';
-
-    let msg = customMsg, style = cls || 'dirty';
-    if (!msg) {
-      if (gh.connected && !gh.dirty) { msg = `Synced to GitHub (${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })})`; style = 'synced'; }
-      else if (gh.connected && gh.dirty && gh.autoSync && gh.pushDueAt) msg = `Queued (${fmtCountdown(gh.pushDueAt - Date.now())}) • Safe Locally`;
-      else if (gh.connected && gh.dirty) msg = 'Buffered Locally • Ready for Manual Push';
-      else msg = gh.dirty ? 'Buffered Locally (Connect GitHub to Push)' : 'Local Safety Net Ready';
-    }
-    pill.textContent = msg; pill.className = `gh-status-pill ${style}`;
-    $('#ghModalStatus').textContent = `Status: ${msg}`;
-    $('#btnGhPushNow').disabled = !gh.connected || gh.syncing;
-  }
-
-  function startCountdown() {
-    clearInterval(gh.cdInt);
-    gh.cdInt = setInterval(() => {
-      if (!gh.pushDueAt || !gh.dirty) { clearInterval(gh.cdInt); gh.cdInt = null; return; }
-      updateStatusUI();
-    }, 1000);
-  }
-
-  function saveGhMeta() {
-    try { localStorage.setItem(GH_META_KEY, JSON.stringify({ owner: gh.owner, repo: gh.repo, path: gh.path, branch: gh.branch, autoSync: gh.autoSync, holdSeconds: gh.holdSeconds, ttlHours: gh.ttlHours })); } catch (_) {}
-  }
-
-  function loadGhMeta() {
-    try {
-      const m = JSON.parse(localStorage.getItem(GH_META_KEY) || 'null');
-      if (m) Object.assign(gh, { owner: m.owner || '', repo: m.repo || '', path: m.path || 'data/huddle-census.json', branch: m.branch || 'main', autoSync: m.autoSync !== false, holdSeconds: Number(m.holdSeconds) || 60, ttlHours: Number(m.ttlHours) || 8 });
-    } catch (_) {}
-  }
-
-  function writeLocalSafetyNet(dirty = true) {
-    gh.dirty = dirty; gh.expiresAt = Date.now() + gh.ttlHours * 3600000;
-    try { localStorage.setItem(BUFFER_KEY, JSON.stringify({ expiresAt: gh.expiresAt, dirty, state })); } catch (_) {}
-    updateStatusUI();
-  }
-
-  function purgeLocalSafetyNet(silent = false) {
-    try { localStorage.removeItem(BUFFER_KEY); } catch (_) {}
-    Object.assign(gh, { expiresAt: null, dirty: false, pushDueAt: null });
-    clearTimeout(gh.timer); clearInterval(gh.cdInt);
-    updateStatusUI('Local Buffer Purged', 'synced');
-    if (!silent) showToast('Temporary local storage purged');
-  }
-
-  function restoreLocalSafetyNet() {
-    try {
-      const pkt = JSON.parse(localStorage.getItem(BUFFER_KEY) || 'null');
-      if (!pkt || !pkt.expiresAt || Date.now() > pkt.expiresAt) { localStorage.removeItem(BUFFER_KEY); return; }
-      if (Array.isArray(pkt.state?.patients)) {
-        state = {
-          ...state, ...pkt.state,
-          patients: pkt.state.patients.map(p => ({ ...p, unit: UNITS.includes(p.unit) ? p.unit : '600', programming: p.programming || 'Full Programming', weeklyLog: Array.isArray(p.weeklyLog) ? p.weeklyLog : [] })),
-          lexicon: pkt.state.lexicon?.length ? pkt.state.lexicon : [...DEFAULT_LEXICON]
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return JSON.parse(JSON.stringify(DEFAULT_STATE));
+        const parsed = JSON.parse(raw);
+        return {
+          settings: { ...DEFAULT_STATE.settings, ...(parsed.settings || {}) },
+          residents: Array.isArray(parsed.residents) ? parsed.residents : DEFAULT_STATE.residents,
+          updates: Array.isArray(parsed.updates) ? parsed.updates : DEFAULT_STATE.updates
         };
-        gh.expiresAt = pkt.expiresAt; gh.dirty = Boolean(pkt.dirty);
+      } catch {
+        return JSON.parse(JSON.stringify(DEFAULT_STATE));
       }
-    } catch (_) { try { localStorage.removeItem(BUFFER_KEY); } catch (__) {} }
-  }
-
-  setInterval(() => {
-    if (!gh.expiresAt) return;
-    if (Date.now() > gh.expiresAt) {
-      if (gh.connected && gh.dirty && !gh.syncing) pushToGitHub(true).then(ok => ok && purgeLocalSafetyNet(true));
-      else if (!gh.dirty) purgeLocalSafetyNet(true);
-      else updateStatusUI('Local Buffer Expired — Connect GitHub to Sync', 'err');
-    } else updateStatusUI();
-  }, 60000);
-
-  const b64Encode = s => btoa(Array.from(new TextEncoder().encode(s), b => String.fromCharCode(b)).join(''));
-  const b64Decode = b => new TextDecoder().decode(Uint8Array.from(atob(b.replace(/\s/g, '')), c => c.charCodeAt(0)));
-  const ghUrl = () => `https://api.github.com/repos/${encodeURIComponent(gh.owner)}/${encodeURIComponent(gh.repo)}/contents/${gh.path.replace(/^\/+/, '').split('/').map(encodeURIComponent).join('/')}`;
-  const ghHeaders = (json = false) => ({ 'Authorization': `Bearer ${gh.token}`, 'Accept': 'application/vnd.github+json', ...(json ? { 'Content-Type': 'application/json' } : {}) });
-
-  async function pullFromGitHub(silent = false) {
-    if (!gh.owner || !gh.repo || !gh.token) { showToast('Enter GitHub owner, repo, and token'); return false; }
-    gh.syncing = true; updateStatusUI('GitHub: Pulling...', 'dirty');
-    try {
-      const res = await fetch(`${ghUrl()}?ref=${encodeURIComponent(gh.branch)}`, { headers: ghHeaders() });
-      if (res.status === 404) { Object.assign(gh, { sha: null, connected: true, syncing: false }); updateStatusUI('GitHub: Ready for First Push', 'dirty'); if (!silent) showToast('Repo file not created yet — ready to push'); return true; }
-      if (!res.ok) throw new Error((await res.json().catch(() => ({}))).message || `HTTP ${res.status}`);
-      const data = await res.json(); gh.sha = data.sha;
-      const decoded = JSON.parse(b64Decode(data.content));
-      if (Array.isArray(decoded.patients)) state = { ...state, ...decoded, patients: decoded.patients.map(p => ({ ...p, unit: UNITS.includes(p.unit) ? p.unit : '600', programming: p.programming || 'Full Programming', weeklyLog: Array.isArray(p.weeklyLog) ? p.weeklyLog : [] })), lexicon: decoded.lexicon?.length ? decoded.lexicon : [...DEFAULT_LEXICON] };
-      Object.assign(gh, { connected: true, syncing: false, pushDueAt: null });
-      writeLocalSafetyNet(false); renderLexiconBank(); renderAll();
-      if (!silent) showToast('Pulled latest census from GitHub');
-      return true;
-    } catch (err) {
-      gh.syncing = false; updateStatusUI(`GitHub Error: ${err.message}`, 'err'); showToast(`GitHub Pull Failed: ${err.message}`); return false;
     }
-  }
 
-  async function pushToGitHub(silent = false) {
-    if (!gh.owner || !gh.repo || !gh.token) { if (!silent) showToast('Configure GitHub Sync first'); return false; }
-    if (gh.syncing) return false;
-    clearTimeout(gh.timer); clearInterval(gh.cdInt); gh.pushDueAt = null; gh.syncing = true;
-    updateStatusUI('GitHub: Pushing...', 'dirty');
-    try {
-      if (!gh.sha) {
-        const chk = await fetch(`${ghUrl()}?ref=${encodeURIComponent(gh.branch)}`, { headers: ghHeaders() });
-        if (chk.ok) gh.sha = (await chk.json()).sha;
-      }
-      const body = { message: `Huddle sync (${state.patients.length} residents) - ${new Date().toLocaleString()}`, content: b64Encode(JSON.stringify({ updatedAt: new Date().toISOString(), censusCount: state.patients.length, ...state }, null, 2)), branch: gh.branch, ...(gh.sha ? { sha: gh.sha } : {}) };
-      const res = await fetch(ghUrl(), { method: 'PUT', headers: ghHeaders(true), body: JSON.stringify(body) });
-      if (!res.ok) { if (res.status === 409) gh.sha = null; throw new Error((await res.json().catch(() => ({}))).message || `HTTP ${res.status}`); }
-      const result = await res.json();
-      Object.assign(gh, { sha: result.content?.sha || gh.sha, connected: true, syncing: false });
-      writeLocalSafetyNet(false);
-      if (!silent) showToast('Pushed to GitHub & refreshed safety net');
-      return true;
-    } catch (err) {
-      gh.syncing = false; writeLocalSafetyNet(true);
-      if (gh.autoSync) {
-        gh.pushDueAt = Date.now() + gh.holdSeconds * 1000; startCountdown();
-        gh.timer = setTimeout(() => navigator.onLine && pushToGitHub(true), gh.holdSeconds * 1000);
-      }
-      updateStatusUI(`Buffered Locally (Retry in ${gh.holdSeconds}s: ${err.message})`, 'err');
-      if (!silent) showToast(`Saved to local safety net — GitHub error: ${err.message}`);
-      return false;
+    let appState = loadState();
+    let currentUser = sessionStorage.getItem("caresync_user") || "";
+
+    function persistState(message = "Saved!") {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      const pill = document.getElementById("save-status");
+      pill.textContent = `Saved at ${new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`;
+      showToast(message);
     }
-  }
 
-  function persistAndSync() {
-    writeLocalSafetyNet(true);
-    if (!gh.connected || !gh.autoSync) return;
-    clearTimeout(gh.timer);
-    const delayMs = gh.holdSeconds * 1000;
-    gh.pushDueAt = Date.now() + delayMs; updateStatusUI(); startCountdown();
-    gh.timer = setTimeout(() => navigator.onLine ? pushToGitHub(true) : updateStatusUI('Offline — Safe in Local Buffer', 'dirty'), delayMs);
-  }
+    let toastTimer = null;
+    function showToast(text) {
+      const toast = document.getElementById("toast");
+      toast.textContent = text;
+      toast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove("show"), 2600);
+    }
 
-  window.addEventListener('online', () => { if (gh.connected && gh.dirty && gh.autoSync) { showToast('Back online — flushing queued safety net...'); pushToGitHub(true); } });
-
-  const getFilteredPatients = () => {
-    const q = ($('#searchInput')?.value || '').trim().toLowerCase();
-    return state.patients.filter(p => (state.selectedUnit === 'ALL' || p.unit === state.selectedUnit) && (!q || p.initials.toLowerCase().includes(q) || p.room.toLowerCase().includes(q) || p.unit.includes(q)));
-  };
-  const getActive = () => state.patients.find(p => p.id === state.activeId) || getFilteredPatients()[0] || state.patients[0] || null;
-
-  function logCurrentShiftToWeekly(p, silent = false) {
-    if (!p) return;
-    p.weeklyLog = Array.isArray(p.weeklyLog) ? p.weeklyLog : [];
-    const today = new Date().toLocaleDateString('en-US', { month: '2-digit', day: '2-digit' });
-    const cssrsPos = CSSRS_QUESTIONS.filter(q => p.cssrs?.[q.key] === 'Yes').length;
-    const summaryNote = [p.mseNote, p.acuityNote, p.safetyNote, p.planNote].filter(Boolean).join(' ').trim();
-    const entry = {
-      date: today, obs: p.obs, programming: p.programming || 'Full Programming', mood: p.mood, milieu: p.milieu, sleep: p.sleep, bert: p.bert, cssrsPos,
-      note: summaryNote || `Interventions: ${(p.interventions || []).join(', ') || 'Routine milieu'}`
-    };
-    const existingIdx = p.weeklyLog.findIndex(x => x.date === today);
-    if (existingIdx >= 0) p.weeklyLog[existingIdx] = entry;
-    else p.weeklyLog.push(entry);
-    if (p.weeklyLog.length > 7) p.weeklyLog = p.weeklyLog.slice(-7);
-    if (!silent) showToast(`Logged ${today} shift to ${p.initials}'s 7-day history`);
-  }
-
-  function renderRoster() {
-    const list = $('#rosterList'); list.innerHTML = '';
-    $$('.unit-tab-btn').forEach(b => b.classList.toggle('active', b.dataset.unit === state.selectedUnit));
-    const vis = getFilteredPatients();
-    $('#activeUnitLabel').textContent = state.selectedUnit === 'ALL' ? 'All Units' : `Unit ${state.selectedUnit}`;
-    $('#censusBadge').textContent = state.selectedUnit === 'ALL' ? `Total Census: ${state.patients.length}` : `Unit ${state.selectedUnit}: ${vis.length} / ${state.patients.length}`;
-    if (!vis.length) { list.innerHTML = `<div style="padding:12px;font-size:.78rem;color:var(--text-muted);text-align:center">No residents on ${state.selectedUnit === 'ALL' ? 'census' : 'Unit ' + state.selectedUnit}.</div>`; return; }
-
-    vis.forEach(p => {
-      const div = document.createElement('div');
-      div.className = `patient-item ${p.id === state.activeId ? 'active' : ''}`;
-      const obsCls = p.obs === '1:1' ? 'tag-oneone' : p.obs === 'LOS' ? 'tag-los' : p.obs === 'Q15' ? 'tag-q15' : 'tag-standard';
-      const bertTag = p.bert && p.bert !== 'None' ? `<span class="tag-pill ${p.bert.includes('Seclusion') ? 'tag-bert-sec' : 'tag-bert-res'}">${p.bert}</span>` : '';
-      const progTag = p.programming === 'In-Building Programming' ? '<span class="tag-pill tag-prog-inbldg">In-Bldg Prog</span>'
-        : p.programming === 'Unit Programming' ? '<span class="tag-pill tag-prog-unit">Unit Prog</span>' : '';
-      div.innerHTML = `<div class="p-row-top"><span class="p-info">${p.initials} <span style="font-weight:400;color:var(--text-muted)">(${p.age}y)</span></span><span class="p-room">U-${p.unit} • Rm ${p.room}</span></div><div class="p-row-bottom"><span class="tag-pill tag-unit">Unit ${p.unit}</span><span class="tag-pill ${obsCls}">${p.obs}</span><span class="tag-pill tag-standard">${p.mood}</span>${progTag}${bertTag}</div>`;
-      div.addEventListener('click', () => { state.activeId = p.id; renderAll(); if (window.innerWidth <= 1024) switchMobilePane('form'); });
-      list.appendChild(div);
-    });
-  }
-
-  function buildHuddleWorkspace() {
-    const container = $('#ws-huddle'); container.innerHTML = '';
-    state.cardOrder.map(id => HUDDLE_CARDS.find(c => c.id === id)).filter(Boolean).forEach(card => {
-      const el = document.createElement('div'); el.className = 'section-card'; el.draggable = true; el.dataset.cardId = card.id;
-      let body = (card.groups || []).map(g => `
-        <div class="form-group">
-          <label class="form-label"><span>${g.label}</span></label>
-          ${g.showRec ? '<div id="progRecBanner" class="prog-rec-banner"></div>' : ''}
-          <div class="button-grid">${g.options.map(([val, cls]) => `<button class="toggle-btn" data-field="${g.field}" data-val="${val}" data-active-cls="${cls}">${val}</button>`).join('')}</div>
-        </div>`).join('');
-      if (card.multiField) {
-        body += `<div class="form-group"><label class="form-label">Active Shift Interventions</label><div class="button-grid">${card.multiOptions.map(v => `<button class="toggle-btn" data-multi="${card.multiField}" data-val="${v}">${v}</button>`).join('')}</div></div><div class="plan-chip-bar">${card.chips.map(t => `<span class="plan-chip" data-append-target="${card.noteField}" data-snippet="${t}">+ ${t}</span>`).join('')}</div>`;
+    // Auth Flow
+    function syncAuthView() {
+      const loggedIn = Boolean(currentUser);
+      document.getElementById("login-screen").classList.toggle("hidden", loggedIn);
+      document.getElementById("app-screen").classList.toggle("hidden", !loggedIn);
+      if (loggedIn) {
+        document.getElementById("current-user-label").textContent = currentUser;
+        renderAll();
       }
-      el.innerHTML = `<div class="section-title"><div class="title-left"><span class="drag-handle">☰</span><span>${card.title}</span></div><button class="quick-baseline-btn" data-card-baseline="${card.id}">Baseline</button></div>${body}<input type="text" class="context-note-input" data-text="${card.noteField}" placeholder="${card.notePlaceholder}">`;
-      container.appendChild(el);
+    }
+
+    document.getElementById("login-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = document.getElementById("login-name").value.trim();
+      const pin = document.getElementById("login-pin").value.trim();
+      const errEl = document.getElementById("login-error");
+
+      if (!name) {
+        errEl.textContent = "Please enter your name.";
+        errEl.classList.remove("hidden");
+        return;
+      }
+
+      if (pin !== appState.settings.staffPin) {
+        errEl.textContent = "Incorrect PIN. Try the default PIN (1234) or your updated PIN.";
+        errEl.classList.remove("hidden");
+        return;
+      }
+
+      errEl.classList.add("hidden");
+      currentUser = name;
+      sessionStorage.setItem("caresync_user", currentUser);
+      document.getElementById("login-pin").value = "";
+      syncAuthView();
+      showToast(`Welcome, ${currentUser}`);
     });
-    let draggedId = null;
-    $$('.section-card', container).forEach(c => {
-      c.addEventListener('dragstart', e => { draggedId = c.dataset.cardId; c.classList.add('dragging'); e.dataTransfer.effectAllowed = 'move'; });
-      c.addEventListener('dragend', () => { c.classList.remove('dragging'); $$('.section-card', container).forEach(x => x.classList.remove('drag-over')); });
-      c.addEventListener('dragover', e => { e.preventDefault(); if (c.dataset.cardId !== draggedId) c.classList.add('drag-over'); });
-      c.addEventListener('dragleave', () => c.classList.remove('drag-over'));
-      c.addEventListener('drop', e => {
-        e.preventDefault(); const tid = c.dataset.cardId; if (!draggedId || draggedId === tid) return;
-        const order = state.cardOrder.filter(id => id !== draggedId); order.splice(order.indexOf(tid), 0, draggedId);
-        state.cardOrder = order; persistAndSync(); buildHuddleWorkspace(); syncFormWithPatient();
+
+    document.getElementById("btn-logout").addEventListener("click", () => {
+      currentUser = "";
+      sessionStorage.removeItem("caresync_user");
+      syncAuthView();
+    });
+
+    // Tab Navigation
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const target = btn.dataset.tab;
+        document.getElementById("tab-updates").classList.toggle("hidden", target !== "updates");
+        document.getElementById("tab-residents").classList.toggle("hidden", target !== "residents");
+        document.getElementById("tab-settings").classList.toggle("hidden", target !== "settings");
       });
     });
-  }
 
-  function buildSafetyWorkspace() {
-    const precautions = ['Suicide Precautions', 'Self-Harm / Sharps', 'Elopement Risk', 'Aggression / Assault', 'Fall / Medical'];
-    $('#ws-safety').innerHTML = `
-      <div class="section-card"><div class="section-title"><span>Active Safety Precautions</span><button class="quick-baseline-btn" id="btnClearSafety">Clear All</button></div><div class="checkbox-container">${precautions.map(i => `<label class="checkbox-item"><input type="checkbox" data-precaution="${i}"><span>${i}</span></label>`).join('')}</div></div>
-      <div class="section-card"><div class="section-title"><span>Columbia-Suicide Severity Rating Scale (C-SSRS Screener)</span></div>${CSSRS_QUESTIONS.map(q => `<div class="cssrs-item-row"><span class="cssrs-q-text">${q.text}</span><div class="cssrs-yn-group"><button class="toggle-btn cssrs-yn-btn" data-cssrs="${q.key}" data-val="No">No</button><button class="toggle-btn cssrs-yn-btn" data-cssrs="${q.key}" data-val="Yes">Yes</button></div></div>`).join('')}<textarea class="clinical-input" data-text="safetyNote" placeholder="Document protective factors, means restriction, and clinical risk formulation..."></textarea></div>`;
-  }
-
-  const filterLexicomp = () => {
-    const q = ($('#lexiSearchInput')?.value || '').trim().toLowerCase();
-    return LEXICOMP_DB.filter(m => !q || m.name.toLowerCase().includes(q) || m.drugClass.toLowerCase().includes(q) || m.monitoring.toLowerCase().includes(q) || m.pearl.toLowerCase().includes(q));
-  };
-
-  function renderLexicompLookup() {
-    const dl = $('#lexiMedList');
-    if (dl && !dl.children.length) dl.innerHTML = LEXICOMP_DB.map(m => `<option value="${m.name}">`).join('');
-    const list = $('#lexiResultsList'); if (!list) return;
-    list.innerHTML = filterLexicomp().map((m, i) => `<div class="med-item-card"><div class="med-item-top"><div><span class="med-name">${m.name}</span><span style="font-size:.7rem;color:var(--text-muted);margin-left:6px">(${m.drugClass})</span></div><div style="display:flex;gap:4px"><button class="btn btn-xs btn-secondary" data-lexi-assign="${i}">+ Med</button><button class="btn btn-xs btn-primary" data-lexi-insert="${i}">+ Note</button></div></div><div class="med-meta"><strong>Monitor:</strong> ${m.monitoring}</div><div class="med-pearl">${m.pearl}</div></div>`).join('') || '<div style="font-size:.78rem;color:var(--text-muted)">No matching formulary entries.</div>';
-  }
-
-  function renderLexiconBank() {
-    const list = $('#lexiconList'); if (!list) return;
-    const q = ($('#lexiconSearchInput')?.value || '').trim().toLowerCase(), cat = $('#lexiconCatFilter')?.value || 'ALL';
-    const items = state.lexicon.filter(x => (cat === 'ALL' || x.cat === cat) && (!q || x.phrase.toLowerCase().includes(q) || x.cat.toLowerCase().includes(q)));
-    list.innerHTML = items.map(x => `<div class="med-item-card"><div class="med-item-top"><span class="lexicon-cat-badge">${x.cat}</span><div style="display:flex;gap:4px"><button class="btn btn-xs btn-primary" data-lexicon-insert="${x.id}">+ Insert</button><button class="btn btn-xs btn-danger" data-lexicon-del="${x.id}">✕</button></div></div><div class="lexicon-phrase">${x.phrase}</div></div>`).join('') || '<div style="font-size:.78rem;color:var(--text-muted)">No lexicon phrases match your filter.</div>';
-  }
-
-  function renderWeeklyLogList(p) {
-    const list = $('#weeklyLogList'), countEl = $('#weeklyLogCount');
-    if (!list || !p) return;
-    const logs = p.weeklyLog || [];
-    if (countEl) countEl.textContent = logs.length;
-    if (!logs.length) {
-      list.innerHTML = '<div style="font-size:.76rem;color:var(--text-muted)">No shifts logged yet. Click "+ Log Shift" or use "New Shift Reset" to build the 7-day MDT history.</div>';
-      return;
-    }
-    list.innerHTML = [...logs].reverse().map((entry, revIdx) => {
-      const realIdx = logs.length - 1 - revIdx;
-      return `<div class="med-item-card">
-        <div class="med-item-top">
-          <span class="med-name">${entry.date} • Obs: ${entry.obs} • ${entry.programming || 'Full Programming'}</span>
-          <button class="btn btn-xs btn-danger" data-del-wlog="${realIdx}" title="Remove entry">✕</button>
-        </div>
-        <div class="med-meta">Mood: ${entry.mood} | Milieu: ${entry.milieu} | BERT: ${entry.bert} | C-SSRS+: ${entry.cssrsPos}/6</div>
-        <div style="font-size:.74rem;color:#e2e8f0">${entry.note}</div>
-      </div>`;
-    }).join('');
-  }
-
-  function syncFormWithPatient() {
-    const p = getActive();
-    if (!p) { $('#activePatientTitle').textContent = 'No Patient Selected'; $('#activePatientSub').textContent = 'Add a resident to begin charting'; return; }
-    $('#activePatientTitle').textContent = `${p.initials} • Unit ${p.unit} • Room ${p.room} (${p.age}y)`;
-    $('#activePatientSub').textContent = `Dx: ${p.dx || 'Unspecified'} | Obs: ${p.obs} | ${p.programming || 'Full Programming'}`;
-
-    const rec = getRecommendedProgramming(p);
-    const recBanner = $('#progRecBanner');
-    if (recBanner) {
-      recBanner.className = `prog-rec-banner ${rec.tone}`;
-      const reasonStr = rec.reasons.length ? ` (${rec.reasons.join(', ')})` : '';
-      const mismatch = (p.programming || 'Full Programming') !== rec.level;
-      recBanner.innerHTML = `
-        <span><strong>Behavior-Driven Rec:</strong> ${rec.level}${reasonStr}</span>
-        ${mismatch ? `<button class="btn btn-xs btn-primary" data-apply-prog="${rec.level}">Apply Rec</button>` : '<span style="opacity:.8">✓ Matched</span>'}
-      `;
-    }
-
-    $$('[data-field]').forEach(b => {
-      b.classList.remove('selected', 'danger-selected', 'warning-selected', 'success-selected');
-      if (p[b.dataset.field] === b.dataset.val) b.classList.add(b.dataset.activeCls || (b.classList.contains('warning-style') ? 'warning-selected' : 'selected'));
-    });
-    $$('[data-multi]').forEach(b => b.classList.toggle('selected', (p[b.dataset.multi] || []).includes(b.dataset.val)));
-    $$('[data-precaution]').forEach(cb => { cb.checked = (p.precautions || []).includes(cb.dataset.precaution); });
-    $$('[data-cssrs]').forEach(b => {
-      const ans = p.cssrs?.[b.dataset.cssrs] || 'No';
-      b.classList.remove('success-selected', 'danger-selected');
-      if (ans === b.dataset.val) b.classList.add(ans === 'Yes' ? 'danger-selected' : 'success-selected');
-    });
-    $$('[data-text]').forEach(inp => { inp.value = p[inp.dataset.text] || ''; });
-
-    $('#patientMedList').innerHTML = p.meds?.length
-      ? p.meds.map((m, i) => `<div class="med-item-card" style="flex-direction:row;justify-content:space-between;align-items:center"><div><div class="med-name">${m.name}</div><div class="med-meta">${m.regimen || 'Scheduled / Per MAR'}</div></div><div style="display:flex;gap:4px"><button class="btn btn-xs btn-secondary" data-lookup-med="${m.name}">Lexicomp</button><button class="btn btn-xs btn-danger" data-del-med="${i}">✕</button></div></div>`).join('')
-      : '<div style="font-size:.76rem;color:var(--text-muted)">No active medications listed for this resident.</div>';
-
-    renderWeeklyLogList(p);
-    const pos = Object.entries(p.cssrs || {}).filter(([, v]) => v === 'Yes').map(([k]) => k.toUpperCase());
-    const bertCount = (p.weeklyLog || []).filter(x => x.bert && x.bert !== 'None').length;
-    $('#weeklySnapshotText').innerHTML = `<strong>7-Day MDT Rollup (${p.initials} • Unit ${p.unit}):</strong> ${(p.weeklyLog || []).length} logged day(s) | Escalations/BERTs in log: <strong>${bertCount}</strong> | Programming: <strong>${p.programming || 'Full Programming'}</strong> | C-SSRS: <strong>${pos.length ? pos.join(', ') : '0/6'}</strong>.`;
-  }
-
-  function generateAutoNoteText(p) {
-    if (!p) return 'Select or admit a resident to generate clinical documentation.';
-    const posCssrs = CSSRS_QUESTIONS.filter(q => p.cssrs?.[q.key] === 'Yes').map(q => q.short);
-    const cssrsStr = posCssrs.length ? `POSITIVE (${posCssrs.join('; ')})` : 'Negative (0/6 endorsed)';
-    const precStr = p.precautions?.length ? p.precautions.join(', ') : 'Standard unit precautions';
-    const intStr = p.interventions?.length ? p.interventions.join(', ') : 'Routine milieu monitoring';
-    const medStr = p.meds?.length ? p.meds.map(m => `${m.name} (${m.regimen || 'MAR'})`).join('; ') : 'Per MAR';
-    const progStr = p.programming || 'Full Programming';
-
-    if (state.noteFormat === 'WEEKLY_MDT') {
-      const logs = p.weeklyLog || [];
-      const berts = logs.filter(x => x.bert && x.bert !== 'None');
-      const obsTrail = logs.length ? logs.map(x => `${x.date}: ${x.obs}`).join(' -> ') : `Current: ${p.obs}`;
-      const moods = logs.length ? [...new Set(logs.map(x => x.mood))].join(', ') : p.mood;
-      const dailyDigest = logs.length
-        ? logs.map(x => `• ${x.date} [Obs: ${x.obs} | ${x.programming || progStr} | Mood: ${x.mood} | BERT: ${x.bert} | C-SSRS+: ${x.cssrsPos}/6]: ${x.note}`).join('\n')
-        : `• Current Shift [Obs: ${p.obs} | ${progStr} | Mood: ${p.mood} | Milieu: ${p.milieu}]: ${p.mseNote || p.acuityNote || 'At unit baseline.'}`;
-
-      return [
-        `7-DAY CLINICAL TREND SUMMARY (${logs.length} Logged Day${logs.length === 1 ? '' : 's'}):`,
-        `• Observation & Programming: ${obsTrail} | Current Level: ${progStr} (${precStr})`,
-        `• Behavioral Escalations / BERTs: ${berts.length ? `${berts.length} event(s) — ${berts.map(b => `${b.date} (${b.bert})`).join(', ')}` : 'None (0 events across logged days)'}`,
-        `• Affect & Milieu Overview: Predominant mood states (${moods}); current milieu engagement ${p.milieu.toLowerCase()}.`,
-        `• Current C-SSRS Risk Screen: ${cssrsStr}`,
-        `CHRONOLOGICAL 7-DAY SHIFT CONGREGATION:\n${dailyDigest}`,
-        `PHARMACOTHERAPY & MONITORING:\n• Active Regimen: ${medStr}${p.medNote ? `\n• Medication / PRN Response: ${p.medNote}` : ''}`,
-        `MULTIDISCIPLINARY TREATMENT (MDT) & FAMILY SYNTHESIS:\n• Overall Weekly Progress: ${p.weeklyProgress}\n• Risk Formulation: ${p.safetyNote || 'Maintains safety on unit with current precautions.'}\n• MDT / Psychiatry / Therapy Focus: ${p.mdtNote || 'Continue current individualized treatment plan.'}${p.familyNote ? `\n• Family / Guardian & Pass Status: ${p.familyNote}` : ''}`,
-        `WEEKLY MDT PLAN:\n• Maintain ${p.obs} observation, ${progStr}, and ${precStr.toLowerCase()} on Unit ${p.unit}.\n• Shift Focus & Handoff: ${p.planNote || 'Continue therapeutic programming, coping skill reinforcement, and weekly MDT review.'}`
-      ].join('\n\n');
-    }
-
-    if (state.noteFormat === 'DARP') {
-      return [
-        `DATA:\nResident observed on Unit ${p.unit} under ${p.obs} observation and ${progStr} (${precStr}). Affect/mood presented as ${p.mood.toLowerCase()} with ${p.milieu.toLowerCase()} milieu participation. Sleep & nutrition: ${p.sleep}. Behavioral escalation/BERT (24h): ${p.bert}. C-SSRS Screen: ${cssrsStr}. ${p.mseNote || ''} ${p.acuityNote || ''}`.trim(),
-        `ACTION:\nStaff provided ${intStr}. Medications/Monitoring: ${medStr}. ${p.medNote || ''} ${p.safetyNote ? 'Safety formulation: ' + p.safetyNote : ''}`.trim(),
-        `RESPONSE:\nResident tolerated shift interventions with ${p.weeklyProgress.toLowerCase()} trajectory. ${p.familyNote ? 'Family/Guardian update: ' + p.familyNote : ''}`.trim(),
-        `PLAN:\nMaintain ${p.obs} observation, ${progStr}, and ${precStr.toLowerCase()} on Unit ${p.unit}. ${p.planNote || 'Continue multidisciplinary treatment plan and monitor safety.'} ${p.mdtNote ? 'MDT Note: ' + p.mdtNote : ''}`.trim()
-      ].join('\n\n');
-    }
-
-    return [
-      `S (Subjective / Behavioral Report):\nResident on Unit ${p.unit} (${progStr}) presented with ${p.mood.toLowerCase()} mood/affect and ${p.milieu.toLowerCase()} engagement in structured milieu programming. Sleep & intake: ${p.sleep}. ${p.mseNote || ''}`.trim(),
-      `O (Objective / Safety, Acuity & Medications):\n• Observation, Programming & Precautions: ${p.obs} checks | ${progStr} | ${precStr} | 24h BERT/Escalation: ${p.bert}\n• C-SSRS Screener: ${cssrsStr}\n• Active Psychotropics / PRNs: ${medStr}${p.medNote ? `\n• Medication / Monitoring Notes: ${p.medNote}` : ''}${p.acuityNote ? `\n• Acuity Context: ${p.acuityNote}` : ''}${p.familyNote ? `\n• Family / Guardian Contact: ${p.familyNote}` : ''}`,
-      `A (Assessment):\nClinical trajectory assessed as ${p.weeklyProgress.toLowerCase()}. ${p.safetyNote ? 'Risk Formulation: ' + p.safetyNote : ''} ${p.mdtNote || 'Maintains current residential level of care.'}`.trim(),
-      `P (Plan & Interventions):\n• Observation & Programming Orders: Maintain ${p.obs} observation, ${progStr}, and ${precStr.toLowerCase()} on Unit ${p.unit}.\n• Interventions Applied: ${intStr}\n• Shift Handoff: ${p.planNote || 'Continue current observation level and reinforce coping skills.'}`
-    ].join('\n\n');
-  }
-
-  function renderNote() {
-    const p = getActive(), ed = $('#noteEditor'), custom = p && typeof p.customNote === 'string';
-    ed.value = custom ? p.customNote : generateAutoNoteText(p);
-    ed.classList.toggle('manual-override', Boolean(custom));
-    $('#btnSyncNote').classList.toggle('hidden', !custom);
-    $('#noteModeLabel').textContent = custom ? 'Manual edit active (click Re-Sync to regenerate from form)' : 'Auto-synced with assessment form';
-    $('#btnToggleFormat').textContent = `Format: ${state.noteFormat === 'WEEKLY_MDT' ? '7-Day MDT' : state.noteFormat}`;
-  }
-
-  const renderAll = () => { renderRoster(); syncFormWithPatient(); renderNote(); };
-
-  function switchMobilePane(pane) {
-    $$('.mobile-tab-btn').forEach(b => b.classList.toggle('active', b.dataset.pane === pane));
-    ['roster', 'form', 'output'].forEach(n => $(`#pane-${n}`).classList.toggle('pane-hidden-mobile', window.innerWidth <= 1024 && n !== pane));
-  }
-
-  function copyText(text, msg) {
-    const ta = document.createElement('textarea'); ta.value = text; ta.style.cssText = 'position:fixed;opacity:0';
-    document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
-    showToast(msg);
-  }
-
-  function openPatientModal(mode) {
-    modalMode = mode; const p = getActive();
-    if (mode === 'edit' && !p) { showToast('Select a resident first'); return; }
-    $('#patientModalTitle').textContent = mode === 'edit' ? `Edit Resident (${p.initials})` : 'Admit New Resident';
-    $('#btnSaveModal').textContent = mode === 'edit' ? 'Update Resident' : 'Add to Census';
-    $('#modalInitials').value = mode === 'edit' ? p.initials : '';
-    $('#modalUnit').value = mode === 'edit' ? p.unit : (state.selectedUnit === 'ALL' ? '600' : state.selectedUnit);
-    $('#modalRoom').value = mode === 'edit' ? p.room : '';
-    $('#modalAge').value = mode === 'edit' ? p.age : '';
-    $('#modalObs').value = mode === 'edit' ? p.obs : 'Standard';
-    $('#modalDx').value = mode === 'edit' ? (p.dx || '') : '';
-    $('#patientModal').classList.add('open');
-  }
-
-  function openGhModal() {
-    Object.assign($('#ghOwner'), { value: gh.owner }); Object.assign($('#ghRepo'), { value: gh.repo });
-    Object.assign($('#ghPath'), { value: gh.path }); Object.assign($('#ghBranch'), { value: gh.branch });
-    $('#ghAutoSync').checked = gh.autoSync; $('#queueHoldSelect').value = String(gh.holdSeconds); $('#localTtlSelect').value = String(gh.ttlHours);
-    $('#ghModal').classList.add('open');
-  }
-
-  function applyGhInputs() {
-    Object.assign(gh, { owner: $('#ghOwner').value.trim(), repo: $('#ghRepo').value.trim(), path: $('#ghPath').value.trim() || 'data/huddle-census.json', branch: $('#ghBranch').value.trim() || 'main', token: $('#ghToken').value.trim(), autoSync: $('#ghAutoSync').checked, holdSeconds: Number($('#queueHoldSelect').value) || 60, ttlHours: Number($('#localTtlSelect').value) || 8 });
-    saveGhMeta(); if (gh.expiresAt) writeLocalSafetyNet(gh.dirty);
-  }
-
-  // Event Bindings
-  $('#btnGhConfig').addEventListener('click', openGhModal);
-  $('#syncPill').addEventListener('click', openGhModal);
-  $('#btnCancelGh').addEventListener('click', () => { applyGhInputs(); $('#ghModal').classList.remove('open'); });
-  $('#btnGhPushNow').addEventListener('click', () => pushToGitHub(false));
-  $('#btnGhPull').addEventListener('click', async () => { applyGhInputs(); if (await pullFromGitHub(false)) $('#ghModal').classList.remove('open'); });
-  $('#btnGhConnectPush').addEventListener('click', async () => { applyGhInputs(); gh.sha = null; if (await pushToGitHub(false)) $('#ghModal').classList.remove('open'); });
-  $('#btnGhDisconnect').addEventListener('click', () => {
-    clearTimeout(gh.timer); clearInterval(gh.cdInt); Object.assign(gh, { token: '', sha: null, pushDueAt: null, connected: false });
-    $('#ghToken').value = ''; updateStatusUI('GitHub Disconnected • Local Safety Net Active', 'dirty'); showToast('Disconnected GitHub session');
-  });
-  $('#btnPurgeLocal').addEventListener('click', () => purgeLocalSafetyNet(false));
-
-  $('#unitTabs').addEventListener('click', e => {
-    const btn = e.target.closest('[data-unit]'); if (!btn) return;
-    state.selectedUnit = btn.dataset.unit;
-    const vis = getFilteredPatients();
-    if (vis.length && !vis.some(p => p.id === state.activeId)) state.activeId = vis[0].id;
-    renderAll();
-  });
-
-  $('#noteEditor').addEventListener('input', e => {
-    const p = getActive(); if (!p) return;
-    p.customNote = e.target.value; e.target.classList.add('manual-override');
-    $('#btnSyncNote').classList.remove('hidden'); $('#noteModeLabel').textContent = 'Manual edit active (click Re-Sync to regenerate from form)';
-    persistAndSync();
-  });
-
-  $('#btnSyncNote').addEventListener('click', () => { const p = getActive(); if (p) { p.customNote = null; persistAndSync(); renderNote(); showToast('Clinical note re-synced with form'); } });
-
-  $('#btnLogShiftHeader').addEventListener('click', () => {
-    const p = getActive(); if (!p) return;
-    logCurrentShiftToWeekly(p); persistAndSync(); renderAll();
-  });
-
-  $('#pane-form').addEventListener('click', e => {
-    const p = getActive(); if (!p) return;
-
-    const applyProg = e.target.closest('[data-apply-prog]');
-    if (applyProg) { p.programming = applyProg.dataset.applyProg; p.customNote = null; persistAndSync(); renderAll(); showToast(`Set to ${p.programming}`); return; }
-
-    const fb = e.target.closest('[data-field]');
-    if (fb) {
-      p[fb.dataset.field] = fb.dataset.val;
-      if (fb.dataset.field === 'obs' || fb.dataset.field === 'bert' || fb.dataset.field === 'milieu') {
-        p.programming = getRecommendedProgramming(p).level;
+    // Render Functions
+    function renderResidentDropdown() {
+      const sel = document.getElementById("upd-resident");
+      sel.innerHTML = "";
+      if (appState.residents.length === 0) {
+        const opt = document.createElement("option");
+        opt.value = "";
+        opt.textContent = "Add a resident first in the Residents tab";
+        sel.appendChild(opt);
+        return;
       }
-      p.customNote = null; persistAndSync(); renderAll(); return;
+      appState.residents.forEach((r) => {
+        const opt = document.createElement("option");
+        opt.value = r.id;
+        opt.textContent = `${r.name} (${r.id})`;
+        sel.appendChild(opt);
+      });
     }
 
-    const mb = e.target.closest('[data-multi]');
-    if (mb) { const k = mb.dataset.multi, v = mb.dataset.val; p[k] = (p[k] || []).includes(v) ? p[k].filter(x => x !== v) : [...(p[k] || []), v]; p.customNote = null; persistAndSync(); renderAll(); return; }
+    function renderUpdatesTable() {
+      const tbody = document.getElementById("updates-tbody");
+      tbody.innerHTML = "";
+      document.getElementById("updates-count").textContent = appState.updates.length;
 
-    const cb = e.target.closest('[data-cssrs]');
-    if (cb) {
-      p.cssrs = { ...(p.cssrs || {}), [cb.dataset.cssrs]: cb.dataset.val };
-      p.programming = getRecommendedProgramming(p).level;
-      p.customNote = null; persistAndSync(); renderAll(); return;
+      if (appState.updates.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="empty-state">No care updates logged yet. Use the form above to add one.</td></tr>`;
+        return;
+      }
+
+      appState.updates.forEach((u, idx) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td><strong>${u.date}</strong><br><span style="color:var(--text-muted);font-size:0.8rem;">${u.shift}</span></td>
+          <td>${u.type}</td>
+          <td>${u.residentName} <span style="color:var(--text-muted);">(${u.residentId})</span></td>
+          <td>${u.notes}</td>
+          <td>${u.author}</td>
+          <td><button class="sm danger" data-del-update="${idx}">Delete</button></td>
+        `;
+        tbody.appendChild(tr);
+      });
     }
 
-    const chip = e.target.closest('[data-append-target]');
-    if (chip) { const f = chip.dataset.appendTarget, s = chip.dataset.snippet; p[f] = p[f] ? `${p[f].trim()} ${s}` : s; p.customNote = null; persistAndSync(); syncFormWithPatient(); renderNote(); return; }
+    function renderResidentsTable() {
+      const tbody = document.getElementById("residents-tbody");
+      tbody.innerHTML = "";
+      document.getElementById("residents-count").textContent = appState.residents.length;
 
-    const base = e.target.closest('[data-card-baseline]');
-    if (base) { const spec = HUDDLE_CARDS.find(c => c.id === base.dataset.cardBaseline); if (spec?.baseline) Object.assign(p, JSON.parse(JSON.stringify(spec.baseline))); p.customNote = null; persistAndSync(); renderAll(); showToast('Section reset to baseline'); return; }
+      if (appState.residents.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" class="empty-state">No residents added yet.</td></tr>`;
+        return;
+      }
 
-    if (e.target.id === 'btnClearSafety') {
-      p.precautions = []; p.cssrs = { q1: 'No', q2: 'No', q3: 'No', q4: 'No', q5: 'No', q6: 'No' };
-      p.programming = getRecommendedProgramming(p).level;
-      p.customNote = null; persistAndSync(); renderAll(); showToast('Safety items cleared'); return;
+      appState.residents.forEach((r, idx) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td><strong>${r.id}</strong></td>
+          <td>${r.name}</td>
+          <td>${r.unit || "-"}</td>
+          <td>${r.careLevel}</td>
+          <td><button class="sm danger" data-del-res="${idx}">Remove</button></td>
+        `;
+        tbody.appendChild(tr);
+      });
     }
 
-    if (e.target.id === 'btnLogShiftWeekly') { logCurrentShiftToWeekly(p); persistAndSync(); renderAll(); return; }
-    if (e.target.id === 'btnGenWeeklyMdt') {
-      if (!(p.weeklyLog || []).length) logCurrentShiftToWeekly(p, true);
-      state.noteFormat = 'WEEKLY_MDT'; p.customNote = null; persistAndSync(); renderNote();
-      if (window.innerWidth <= 1024) switchMobilePane('output');
-      showToast('Compiled 7-Day Weekly MDT Note'); return;
+    function renderSettingsForm() {
+      document.getElementById("set-pin").value = appState.settings.staffPin;
+      document.getElementById("set-sp-site").value = appState.settings.sharepointSiteId;
+      document.getElementById("set-sp-res-list").value = appState.settings.residentList;
+      document.getElementById("set-sp-log-list").value = appState.settings.updatesList;
     }
 
-    const dw = e.target.closest('[data-del-wlog]');
-    if (dw) { p.weeklyLog.splice(Number(dw.dataset.delWlog), 1); persistAndSync(); renderAll(); showToast('Removed log entry'); return; }
-
-    if (e.target.id === 'btnAddMed') {
-      const name = $('#medNameInput').value.trim(), regimen = $('#medRegimenInput').value.trim() || 'Scheduled / Per MAR';
-      if (!name) { showToast('Enter a medication name'); return; }
-      p.meds = [...(p.meds || []), { name, regimen }]; p.customNote = null; $('#medNameInput').value = ''; $('#medRegimenInput').value = '';
-      persistAndSync(); renderAll(); showToast(`Added ${name}`); return;
+    function renderAll() {
+      document.getElementById("upd-date").value = new Date().toISOString().slice(0, 10);
+      renderResidentDropdown();
+      renderUpdatesTable();
+      renderResidentsTable();
+      renderSettingsForm();
     }
 
-    const dm = e.target.closest('[data-del-med]');
-    if (dm) { p.meds.splice(Number(dm.dataset.delMed), 1); p.customNote = null; persistAndSync(); renderAll(); return; }
+    // Add Care Update
+    document.getElementById("update-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const resId = document.getElementById("upd-resident").value;
+      const resident = appState.residents.find((r) => r.id === resId);
+      if (!resident) {
+        showToast("Please add a resident first.");
+        return;
+      }
 
-    const lm = e.target.closest('[data-lookup-med]');
-    if (lm) { $('#lexiSearchInput').value = lm.dataset.lookupMed.split(' ')[0]; renderLexicompLookup(); return; }
+      appState.updates.unshift({
+        id: `UPD-${Date.now().toString().slice(-4)}`,
+        type: document.getElementById("upd-type").value,
+        residentId: resident.id,
+        residentName: resident.name,
+        shift: document.getElementById("upd-shift").value,
+        date: document.getElementById("upd-date").value,
+        notes: document.getElementById("upd-notes").value.trim(),
+        author: currentUser,
+        savedAt: new Date().toISOString()
+      });
 
-    const al = e.target.closest('[data-lexi-assign]');
-    if (al) { const med = filterLexicomp()[Number(al.dataset.lexiAssign)]; if (med) { p.meds = [...(p.meds || []), { name: med.name, regimen: 'Scheduled / Per MAR' }]; p.customNote = null; persistAndSync(); renderAll(); showToast(`Assigned ${med.name}`); } return; }
-
-    const il = e.target.closest('[data-lexi-insert]');
-    if (il) { const med = filterLexicomp()[Number(il.dataset.lexiInsert)]; if (med) { const snip = `Monitoring ${med.name}: ${med.monitoring}.`; p.medNote = p.medNote ? `${p.medNote.trim()} ${snip}` : snip; p.customNote = null; persistAndSync(); syncFormWithPatient(); renderNote(); showToast('Monitoring added to note'); } return; }
-
-    if (e.target.id === 'btnAddLexicon') {
-      const phrase = $('#lexiconNewPhrase').value.trim(); if (!phrase) { showToast('Enter a clinical phrase'); return; }
-      state.lexicon.unshift({ id: 'lx_' + Date.now(), cat: $('#lexiconNewCat').value, phrase }); $('#lexiconNewPhrase').value = '';
-      persistAndSync(); renderLexiconBank(); showToast('Saved to Clinical Lexicon'); return;
-    }
-
-    const ix = e.target.closest('[data-lexicon-insert]');
-    if (ix) {
-      const entry = state.lexicon.find(x => x.id === ix.dataset.lexiconInsert); if (!entry) return;
-      const tgt = $('#lexiconTargetSelect').value;
-      if (tgt === 'noteEditor') { const cur = $('#noteEditor').value.trim(); p.customNote = cur ? `${cur}\n${entry.phrase}` : entry.phrase; persistAndSync(); renderNote(); }
-      else { p[tgt] = p[tgt] ? `${p[tgt].trim()} ${entry.phrase}` : entry.phrase; p.customNote = null; persistAndSync(); syncFormWithPatient(); renderNote(); }
-      showToast('Lexicon phrase inserted'); return;
-    }
-
-    const dx = e.target.closest('[data-lexicon-del]');
-    if (dx) { state.lexicon = state.lexicon.filter(x => x.id !== dx.dataset.lexiconDel); persistAndSync(); renderLexiconBank(); showToast('Phrase removed'); }
-  });
-
-  $('#pane-form').addEventListener('change', e => {
-    if (e.target.id === 'lexiconCatFilter') { renderLexiconBank(); return; }
-    const p = getActive(); if (!p || !e.target.matches('[data-precaution]')) return;
-    const item = e.target.dataset.precaution;
-    p.precautions = e.target.checked ? [...new Set([...(p.precautions || []), item])] : (p.precautions || []).filter(x => x !== item);
-    p.programming = getRecommendedProgramming(p).level;
-    p.customNote = null; persistAndSync(); renderAll();
-  });
-
-  $('#pane-form').addEventListener('input', e => {
-    if (e.target.id === 'lexiSearchInput') { renderLexicompLookup(); return; }
-    if (e.target.id === 'lexiconSearchInput') { renderLexiconBank(); return; }
-    const p = getActive(); if (!p || !e.target.matches('[data-text]')) return;
-    p[e.target.dataset.text] = e.target.value; p.customNote = null; persistAndSync(); renderNote();
-  });
-
-  $$('.ws-pill-btn').forEach(b => b.addEventListener('click', () => {
-    $$('.ws-pill-btn').forEach(x => x.classList.remove('active')); b.classList.add('active');
-    $$('.ws-view-section').forEach(s => s.classList.toggle('hidden', s.id !== `ws-${b.dataset.ws}`));
-  }));
-
-  $$('.mobile-tab-btn').forEach(b => b.addEventListener('click', () => switchMobilePane(b.dataset.pane)));
-  window.addEventListener('resize', () => window.innerWidth > 1024 && switchMobilePane('roster'));
-  $('#searchInput').addEventListener('input', renderRoster);
-
-  $('#btnBaselineAll').addEventListener('click', () => {
-    const p = getActive(); if (!p) return;
-    HUDDLE_CARDS.forEach(c => Object.assign(p, JSON.parse(JSON.stringify(c.baseline))));
-    p.customNote = null; persistAndSync(); renderAll(); showToast('Full assessment set to baseline');
-  });
-
-  $('#btnToggleFormat').addEventListener('click', () => {
-    const p = getActive();
-    state.noteFormat = FORMATS[(FORMATS.indexOf(state.noteFormat) + 1) % FORMATS.length];
-    if (p) p.customNote = null; persistAndSync(); renderNote();
-  });
-
-  $('#btnCopyNote').addEventListener('click', () => copyText($('#noteEditor').value, 'Clinical note copied'));
-
-  $('#btnExportAll').addEventListener('click', () => {
-    const list = state.selectedUnit === 'ALL' ? state.patients : getFilteredPatients();
-    if (!list.length) { showToast('No residents in selected unit'); return; }
-    const hdr = state.selectedUnit === 'ALL' ? 'ALL UNITS (600, 700, 800, 900)' : `UNIT ${state.selectedUnit}`;
-    copyText(`SHIFT HUDDLE REPORT — ${hdr}\n============================================================\n\n` + list.map(p => `[${p.initials} | Unit ${p.unit} | Rm ${p.room}]\n${p.customNote || generateAutoNoteText(p)}`).join('\n\n============================================================\n\n'), `Copied report (${list.length} residents)`);
-  });
-
-  $('#btnNewShift').addEventListener('click', () => {
-    state.patients.forEach(p => {
-      logCurrentShiftToWeekly(p, true);
-      Object.assign(p, { bert: 'None', acuityNote: '', mseNote: '', planNote: '', medNote: '', customNote: null });
-      p.programming = getRecommendedProgramming(p).level;
+      document.getElementById("upd-notes").value = "";
+      renderUpdatesTable();
+      persistState("Care update saved!");
     });
-    persistAndSync(); renderAll(); showToast('Logged shifts to 7-day MDT & reset shift fields');
-  });
 
-  $('#btnOpenAdd').addEventListener('click', () => openPatientModal('add'));
-  $('#btnOpenEdit').addEventListener('click', () => openPatientModal('edit'));
-  $('#btnHeaderEdit').addEventListener('click', () => openPatientModal('edit'));
-  $('#btnCancelModal').addEventListener('click', () => $('#patientModal').classList.remove('open'));
+    // Delete Update
+    document.getElementById("updates-tbody").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-del-update]");
+      if (!btn) return;
+      appState.updates.splice(Number(btn.dataset.delUpdate), 1);
+      renderUpdatesTable();
+      persistState("Update deleted.");
+    });
 
-  $('#btnSaveModal').addEventListener('click', () => {
-    const initials = $('#modalInitials').value.trim().toUpperCase(), unit = $('#modalUnit').value, room = $('#modalRoom').value.trim().toUpperCase();
-    if (!initials || !room) { showToast('Initials & Room required'); return; }
-    const age = parseInt($('#modalAge').value, 10) || 13, obs = $('#modalObs').value, dx = $('#modalDx').value.trim();
-    if (modalMode === 'edit') {
-      const p = getActive(); if (p) { Object.assign(p, { initials, unit, room, age, obs, dx, customNote: null }); p.programming = getRecommendedProgramming(p).level; showToast(`Updated ${initials} (Unit ${unit})`); }
-    } else {
-      const id = 'p_' + Date.now(); state.patients.push(defaultPatient(id, initials, unit, room, age, obs, dx)); state.activeId = id;
-      if (state.selectedUnit !== 'ALL' && state.selectedUnit !== unit) state.selectedUnit = unit;
-      showToast(`Admitted ${initials} to Unit ${unit}`);
+    // Add Resident
+    document.getElementById("resident-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const id = document.getElementById("res-id").value.trim();
+      const name = document.getElementById("res-name").value.trim();
+      if (appState.residents.some((r) => r.id.toLowerCase() === id.toLowerCase())) {
+        showToast("A resident with that ID already exists.");
+        return;
+      }
+
+      appState.residents.push({
+        id,
+        name,
+        unit: document.getElementById("res-unit").value.trim(),
+        careLevel: document.getElementById("res-care").value
+      });
+
+      e.target.reset();
+      renderResidentDropdown();
+      renderResidentsTable();
+      persistState("Resident saved!");
+    });
+
+    // Delete Resident
+    document.getElementById("residents-tbody").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-del-res]");
+      if (!btn) return;
+      appState.residents.splice(Number(btn.dataset.delRes), 1);
+      renderResidentDropdown();
+      renderResidentsTable();
+      persistState("Resident removed.");
+    });
+
+    // Save Settings
+    document.getElementById("settings-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      appState.settings.staffPin = document.getElementById("set-pin").value.trim() || "1234";
+      appState.settings.sharepointSiteId = document.getElementById("set-sp-site").value.trim();
+      appState.settings.residentList = document.getElementById("set-sp-res-list").value.trim() || "Residents_Master";
+      appState.settings.updatesList = document.getElementById("set-sp-log-list").value.trim() || "Care_Updates";
+      persistState("Settings saved!");
+    });
+
+    // Backup & SharePoint Export
+    function copyText(str) {
+      const ta = document.createElement("textarea");
+      ta.value = str;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
     }
-    $('#patientModal').classList.remove('open'); persistAndSync(); renderAll();
-  });
 
-  $('#btnDischarge').addEventListener('click', () => {
-    const p = getActive(); if (!p) return;
-    state.patients = state.patients.filter(x => x.id !== p.id);
-    state.activeId = getFilteredPatients()[0]?.id || state.patients[0]?.id || null;
-    persistAndSync(); renderAll(); showToast(`Discharged ${p.initials}`);
-  });
+    document.getElementById("btn-copy-backup").addEventListener("click", () => {
+      const json = JSON.stringify(appState, null, 2);
+      copyText(json);
+      const box = document.getElementById("export-preview");
+      box.textContent = json;
+      box.classList.remove("hidden");
+      showToast("Full backup JSON copied to clipboard!");
+    });
 
-  // Boot
-  loadGhMeta(); restoreLocalSafetyNet(); buildHuddleWorkspace(); buildSafetyWorkspace();
-  renderLexicompLookup(); renderLexiconBank(); renderAll(); updateStatusUI(); switchMobilePane('roster');
-})();
-</script>
+    document.getElementById("btn-preview-sp").addEventListener("click", () => {
+      const spPayload = {
+        siteId: appState.settings.sharepointSiteId,
+        lists: {
+          [appState.settings.residentList]: appState.residents.map((r) => ({
+            ResidentID: r.id,
+            Title: r.name,
+            AssignedUnit: r.unit,
+            CareAcuityLevel: r.careLevel
+          })),
+          [appState.settings.updatesList]: appState.updates.map((u) => ({
+            UpdateID: u.id,
+            UpdateType: u.type,
+            ResidentLookupId: u.residentId,
+            ShiftWindow: u.shift,
+            LogDate: u.date,
+            ClinicalNotes: u.notes,
+            LoggedBy: u.author
+          }))
+        }
+      };
+      const json = JSON.stringify(spPayload, null, 2);
+      copyText(json);
+      const box = document.getElementById("export-preview");
+      box.textContent = json;
+      box.classList.remove("hidden");
+      showToast("SharePoint export generated & copied!");
+    });
+
+    document.getElementById("btn-clear-all").addEventListener("click", () => {
+      appState = JSON.parse(JSON.stringify(DEFAULT_STATE));
+      renderAll();
+      persistState("Demo data restored.");
+    });
+
+    // Boot
+    syncAuthView();
+  </script>
 </body>
 </html>
+
+
