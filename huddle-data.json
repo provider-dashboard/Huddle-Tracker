@@ -235,15 +235,15 @@
       "age": 14,
       "legalStatus": "Emergency Hold",
       "activeTrack": "Acuity",
-      "observation": "LOS",
+      "observation": "1:1",
       "programmingStatus": "QR",
       "cssrs": {
-        "q1": false,
-        "q2": false,
-        "q3": false,
-        "q4": false,
-        "q5": false,
-        "q6": false
+        "q1": true,
+        "q2": true,
+        "q3": true,
+        "q4": true,
+        "q5": true,
+        "q6": true
       },
       "sleepStatuses": [
         "DFA",
@@ -283,7 +283,7 @@
         "collateralReview"
       ],
       "shiftHistory": [],
-      "updatedAt": "16-Dec-2026 12:13",
+      "updatedAt": "16-Dec-2026 12:14",
       "narrative": "Resident was physically combative during morning scheduling changes, requiring safety containments.",
       "customPlan": "Incorporate post-crisis sensory integration schedules.",
       "noteObservation": "Enforced constant 1:1 watch due to severe behavioral distress and self-harm vulnerability.",
