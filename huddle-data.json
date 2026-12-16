@@ -596,7 +596,7 @@
       "age": 9,
       "legalStatus": "Voluntary (DCS Custody)",
       "activeTrack": "Stabilization",
-      "observation": "Unit Precautions",
+      "observation": "Q15m",
       "programmingStatus": "Full",
       "cssrs": {
         "q1": false,
@@ -608,13 +608,18 @@
       },
       "sleepStatuses": [],
       "elopementRisk": false,
-      "bertLevels": [],
-      "aggression": [],
+      "bertLevels": [
+        "De-escalation"
+      ],
+      "aggression": [
+        "Verbal",
+        "Staff Directed"
+      ],
       "groupAtt": "Full",
       "hygiene": "Independent",
       "diet": "Good",
       "meds": "Compliant",
-      "affect": "Euthymic",
+      "affect": "Irritable",
       "mseAppearance": "Normal",
       "mseSpeech": "Normal",
       "mseThought": "Normal",
@@ -630,12 +635,12 @@
         "medMgmt"
       ],
       "shiftHistory": [],
-      "updatedAt": "16-Dec-2026 12:19",
+      "updatedAt": "16-Dec-2026 12:47",
       "narrative": "",
       "customPlan": "",
-      "noteObservation": "",
+      "noteObservation": "was disruptive during school kicking at staff",
       "noteSuicide": "",
-      "noteBehavior": "",
+      "noteBehavior": "was kicking at staff but de-escalated with increased support provided by BERT",
       "noteMse": "",
       "notePhysical": "",
       "noteSleep": "",
@@ -1734,7 +1739,7 @@
       "noteMilieu": ""
     }
   ],
-  "activeId": "P-8001 (High Acuity Crisis)",
-  "format": "WEEKLY",
-  "savedAt": "16-Dec-2026 12:40"
+  "activeId": "CaEl",
+  "format": "SOAP",
+  "savedAt": "16-Dec-2026 12:48"
 }
