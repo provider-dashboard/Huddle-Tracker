@@ -258,8 +258,8 @@
         "Verbal",
         "Staff Directed"
       ],
-      "groupAtt": "Refused",
-      "hygiene": "Refused",
+      "groupAtt": "Full",
+      "hygiene": "Independent",
       "diet": "Poor",
       "meds": "Required PRN",
       "affect": "Irritable",
@@ -286,7 +286,7 @@
         "collateralReview"
       ],
       "shiftHistory": [],
-      "updatedAt": "16-Dec-2026 08:22",
+      "updatedAt": "16-Dec-2026 12:08",
       "narrative": "Resident was physically combative during morning scheduling changes, requiring safety containments.",
       "customPlan": "Incorporate post-crisis sensory integration schedules.",
       "noteObservation": "Enforced constant 1:1 watch due to severe behavioral distress and self-harm vulnerability.",
@@ -482,5 +482,5 @@
   ],
   "activeId": "P-8001 (High Acuity Crisis)",
   "format": "SOAP",
-  "savedAt": "16-Dec-2026 12:07"
+  "savedAt": "16-Dec-2026 12:08"
 }
