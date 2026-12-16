@@ -1,0 +1,372 @@
+{
+  "versionMeta": {
+    "version": 1,
+    "name": "Baseline Facility Standard",
+    "updatedAt": "Initial",
+    "history": []
+  },
+  "layoutOrder": {
+    "daily": [
+      "tracks",
+      "safety",
+      "suicide",
+      "behavior",
+      "mse",
+      "physical",
+      "sleep",
+      "milieu",
+      "mdm",
+      "plan",
+      "subjective"
+    ],
+    "weekly": [
+      "history",
+      "admin",
+      "trajectory",
+      "ur",
+      "signoffs"
+    ]
+  },
+  "dictionary": {
+    "headings": {
+      "safety": "Safety Observation Precautions & Frameworks",
+      "suicide": "Suicide Risk Assessment (C-SSRS Screener)",
+      "behavior": "Behavioral Emergencies & Interventions",
+      "mse": "Mental Status Examination (MSE) & Affect",
+      "physical": "Targeted Physical & Somatic Assessment",
+      "sleep": "Sleep Metrics Tracking (Multi-Select)",
+      "milieu": "Milieu Engagement & Indicators",
+      "mdm": "Medical Decision Making (MDM)",
+      "plan": "Individualized Plan Directives",
+      "subjective": "Shift Subjective Observations",
+      "history": "7-Day Patient Shift History Log",
+      "trajectory": "Weekly Behavior Trajectory",
+      "ur": "Utilization Review & Discharge Planning",
+      "signoffs": "Weekly MDT Participant Sign-Offs"
+    },
+    "units": {
+      "600": "600 Unit (Neurodevelopmental)",
+      "700": "700 Unit (Adolescent Female)",
+      "800": "800 Unit (Adolescent Male)",
+      "900": "900 Unit (High Acuity Trauma)"
+    },
+    "programming": {
+      "Full": "Full Programming",
+      "Bldg": "Building Restrictions",
+      "Unit": "Unit Restrictions",
+      "Safety Pod": "Safety Pod Placement",
+      "QR": "Quiet Room Status"
+    },
+    "sleep": {
+      "DFA": "DFA (Difficulty Falling Asleep)",
+      "SCD": "SCD (Sleep Continuity Disturbance)",
+      "EMA": "EMA (Early Morning Awakening)",
+      "nightmares": "Nightmares",
+      "nocturia": "Nocturia"
+    },
+    "observations": {
+      "Unit Precautions": "Unit Precautions",
+      "FID": "FID Observation",
+      "Q15m": "Q15 Min Checks",
+      "LOS": "Line of Sight",
+      "1:1": "1:1 Constant"
+    },
+    "berts": {
+      "De-escalation": "De-escalation",
+      "Seclusion": "Seclusion",
+      "Restraint": "Restraint"
+    },
+    "aggression": {
+      "Verbal": "Verbal Outbursts",
+      "Self-Injurious": "Self-Injurious Behaviors",
+      "Peer Directed": "Peer Directed Aggression",
+      "Staff Directed": "Staff Directed Aggression"
+    },
+    "affects": {
+      "Euthymic": "Euthymic / Calm",
+      "Labile": "Labile / Fluctuating",
+      "Irritable": "Irritable / Triggered",
+      "Anxious": "Anxious / Hypervigilant",
+      "Withdrawn": "Withdrawn / Isolative",
+      "Guarded": "Guarded / Paranoid"
+    }
+  },
+  "planLibrary": [
+    {
+      "label": "Sensory Modulation",
+      "text": "Incorporate post-crisis sensory integration schedules."
+    },
+    {
+      "label": "Motivational Cues",
+      "text": "Utilize motivational interviewing 15 minutes prior to groups."
+    },
+    {
+      "label": "Safety Plan Review",
+      "text": "Review personalized safety plan and coping triggers with primary therapist."
+    },
+    {
+      "label": "Med Titration Eval",
+      "text": "Evaluate psychotropic efficacy, side effects, and PRN utilization."
+    },
+    {
+      "label": "DCS / Family Coord",
+      "text": "Coordinate collateral update with DCS caseworker / legal guardian."
+    }
+  ],
+  "census": [
+    {
+      "id": "P-8001 (High Acuity Crisis)",
+      "unit": "900",
+      "room": "901-A",
+      "age": 14,
+      "legalStatus": "Emergency Hold",
+      "activeTrack": "Acuity",
+      "observation": "1:1",
+      "programmingStatus": "QR",
+      "cssrs": {
+        "q1": true,
+        "q2": true,
+        "q3": true,
+        "q4": true,
+        "q5": false,
+        "q6": true
+      },
+      "sleepStatuses": [
+        "DFA",
+        "nightmares"
+      ],
+      "elopementRisk": true,
+      "bertLevels": [
+        "Seclusion",
+        "Restraint"
+      ],
+      "aggression": [
+        "Verbal",
+        "Staff Directed"
+      ],
+      "groupAtt": "Refused",
+      "hygiene": "Refused",
+      "diet": "Poor",
+      "meds": "Required PRN",
+      "affect": "Irritable",
+      "mseAppearance": "Abnormal",
+      "mseSpeech": "Abnormal",
+      "mseThought": "Abnormal",
+      "physVitals": "Normal",
+      "physSkin": "Abnormal",
+      "trajectory": "Escalating ↗",
+      "targetDischarge": "Q1 2027",
+      "elos": "90 Days",
+      "dischargeBarriers": [
+        "Aggression",
+        "Medication"
+      ],
+      "mdtSignOffs": [
+        "Psychiatrist",
+        "Nursing"
+      ],
+      "mdmOverride": "Auto",
+      "mdmFactors": [
+        "medMgmt",
+        "acuteExacerbation",
+        "collateralReview"
+      ],
+      "shiftHistory": [],
+      "updatedAt": "16-Dec-2026 08:22",
+      "narrative": "Resident was physically combative during morning scheduling changes, requiring safety containments.",
+      "customPlan": "Incorporate post-crisis sensory integration schedules.",
+      "noteObservation": "Enforced constant 1:1 watch due to severe behavioral distress and self-harm vulnerability.",
+      "noteSuicide": "Endorsed active suicidal intent without fixed plan following morning family call; placed on 1:1 precautions.",
+      "noteBehavior": "BERT activated twice following property destruction and safety line breaches.",
+      "noteMse": "Speech loud and rapid; thought process fixed on paranoid concerns.",
+      "notePhysical": "Superficial skin marks noted over right arm following containment; cleaned and bandaged.",
+      "noteSleep": "Reports vivid nightmares causing frequent fragmentation of rest.",
+      "noteMilieu": "Total refusal of therapeutic modules documented throughout the rotation."
+    },
+    {
+      "id": "P-8002 (Milieu Barriers)",
+      "unit": "800",
+      "room": "804-B",
+      "age": 12,
+      "legalStatus": "Voluntary (DCS Custody)",
+      "activeTrack": "Resistance",
+      "observation": "Q15m",
+      "programmingStatus": "Unit",
+      "cssrs": {
+        "q1": true,
+        "q2": false,
+        "q3": false,
+        "q4": false,
+        "q5": false,
+        "q6": false
+      },
+      "sleepStatuses": [
+        "SCD"
+      ],
+      "elopementRisk": false,
+      "bertLevels": [],
+      "aggression": [
+        "Verbal"
+      ],
+      "groupAtt": "Partial",
+      "hygiene": "Prompted",
+      "diet": "Fair",
+      "meds": "Compliant",
+      "affect": "Withdrawn",
+      "mseAppearance": "Normal",
+      "mseSpeech": "Normal",
+      "mseThought": "Normal",
+      "physVitals": "Normal",
+      "physSkin": "Normal",
+      "trajectory": "Stable ➔",
+      "targetDischarge": "TBD",
+      "elos": "30 Days",
+      "dischargeBarriers": [
+        "Family"
+      ],
+      "mdtSignOffs": [
+        "Therapist"
+      ],
+      "mdmOverride": "Auto",
+      "mdmFactors": [
+        "medMgmt",
+        "socialDeterminants"
+      ],
+      "shiftHistory": [],
+      "updatedAt": "16-Dec-2026 08:22",
+      "narrative": "Isolating in room and missed structural processing blocks, responsive to brief cues.",
+      "customPlan": "Utilize motivational interviewing frameworks 15 minutes before scheduled therapeutic tracks.",
+      "noteObservation": "Maintained safely on standard programmatic check frequency intervals.",
+      "noteSuicide": "Passive wish to be dead endorsed without active ideation, intent, or plan.",
+      "noteBehavior": "Showed verbal pushback during routine checks but redirected easily.",
+      "noteMse": "Demeanor downcast, tracking with isolated behavior; thought logic remains goal-directed.",
+      "notePhysical": "",
+      "noteSleep": "Awoke twice during night shift checks but returned to sleep following brief reassurance.",
+      "noteMilieu": "Requires prompts to come to programmatic dining tables but compliant once seated."
+    },
+    {
+      "id": "P-8003 (Baseline Stability)",
+      "unit": "700",
+      "room": "712-A",
+      "age": 16,
+      "legalStatus": "Voluntary (DCS Custody)",
+      "activeTrack": "Stabilization",
+      "observation": "FID",
+      "programmingStatus": "Full",
+      "cssrs": {
+        "q1": false,
+        "q2": false,
+        "q3": false,
+        "q4": false,
+        "q5": false,
+        "q6": false
+      },
+      "sleepStatuses": [],
+      "elopementRisk": false,
+      "bertLevels": [],
+      "aggression": [],
+      "groupAtt": "Full",
+      "hygiene": "Independent",
+      "diet": "Good",
+      "meds": "Compliant",
+      "affect": "Euthymic",
+      "mseAppearance": "Normal",
+      "mseSpeech": "Normal",
+      "mseThought": "Normal",
+      "physVitals": "Normal",
+      "physSkin": "Normal",
+      "trajectory": "De-escalating ↘",
+      "targetDischarge": "TBD",
+      "elos": "14 Days",
+      "dischargeBarriers": [],
+      "mdtSignOffs": [
+        "Psychiatrist",
+        "Therapist",
+        "Nursing",
+        "Coordinator"
+      ],
+      "mdmOverride": "Auto",
+      "mdmFactors": [
+        "medMgmt"
+      ],
+      "shiftHistory": [],
+      "updatedAt": "16-Dec-2026 08:22",
+      "narrative": "Transitioned safely to unrestrictive observation lanes, demonstrating excellent compliance.",
+      "customPlan": "Support progressive milestones via standard unit tracking levels to prepare for discharge.",
+      "noteObservation": "Removed from initial intake boundaries and moved smoothly to procedural status loops.",
+      "noteSuicide": "",
+      "noteBehavior": "Zero behavioral interventions or escalation logs recorded during this shift.",
+      "noteMse": "Engaged well with peers, cooperative with staff; thought tracks linear.",
+      "notePhysical": "",
+      "noteSleep": "",
+      "noteMilieu": "Volunteered openly as peer helper during coping skills module."
+    },
+    {
+      "id": "P-8004 (Neuro/Intake)",
+      "unit": "600",
+      "room": "602-B",
+      "age": 9,
+      "legalStatus": "Voluntary (DCS Custody)",
+      "activeTrack": "Trauma",
+      "observation": "Unit Precautions",
+      "programmingStatus": "Bldg",
+      "cssrs": {
+        "q1": false,
+        "q2": false,
+        "q3": false,
+        "q4": false,
+        "q5": false,
+        "q6": false
+      },
+      "sleepStatuses": [
+        "EMA"
+      ],
+      "elopementRisk": false,
+      "bertLevels": [
+        "De-escalation"
+      ],
+      "aggression": [
+        "Self-Injurious"
+      ],
+      "groupAtt": "Refused",
+      "hygiene": "Prompted",
+      "diet": "Good",
+      "meds": "Compliant",
+      "affect": "Anxious",
+      "mseAppearance": "Abnormal",
+      "mseSpeech": "Normal",
+      "mseThought": "Normal",
+      "physVitals": "Normal",
+      "physSkin": "Normal",
+      "trajectory": "Stable ➔",
+      "targetDischarge": "TBD",
+      "elos": "60 Days",
+      "dischargeBarriers": [
+        "Placement"
+      ],
+      "mdtSignOffs": [
+        "Coordinator"
+      ],
+      "mdmOverride": "Auto",
+      "mdmFactors": [
+        "medMgmt",
+        "collateralReview",
+        "socialDeterminants"
+      ],
+      "shiftHistory": [],
+      "updatedAt": "16-Dec-2026 08:22",
+      "narrative": "New admission arrival placed on unit precautions per initial safety intake framework.",
+      "customPlan": "Incorporate visual schedule items inside bedroom workspace to minimize transition anxiety.",
+      "noteObservation": "Maintained within admission baseline parameters to observe milieu adaptation patterns.",
+      "noteSuicide": "Negative C-SSRS intake screen; repetitive skin picking assessed as non-suicidal sensory self-soothing.",
+      "noteBehavior": "Exhibited self-soothing repetitive motions managed easily via quiet room redirect.",
+      "noteMse": "Demeanor abnormal due to psychomotor pacing; no cognitive logic distortions tracked.",
+      "notePhysical": "Intake physical and vitals completed without complications.",
+      "noteSleep": "Early morning awakening logged early morning; stayed quiet inside room without distress.",
+      "noteMilieu": "Milieu programming structures deferred temporarily to allow sensory acclimation."
+    }
+  ],
+  "activeId": "P-8001 (High Acuity Crisis)",
+  "format": "SOAP",
+  "savedAt": "16-Dec-2026 12:07"
+}
