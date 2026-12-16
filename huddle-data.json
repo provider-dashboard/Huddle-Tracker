@@ -235,25 +235,22 @@
       "age": 14,
       "legalStatus": "Emergency Hold",
       "activeTrack": "Acuity",
-      "observation": "1:1",
+      "observation": "LOS",
       "programmingStatus": "QR",
       "cssrs": {
-        "q1": true,
-        "q2": true,
-        "q3": true,
-        "q4": true,
+        "q1": false,
+        "q2": false,
+        "q3": false,
+        "q4": false,
         "q5": false,
-        "q6": true
+        "q6": false
       },
       "sleepStatuses": [
         "DFA",
         "nightmares"
       ],
-      "elopementRisk": true,
-      "bertLevels": [
-        "Seclusion",
-        "Restraint"
-      ],
+      "elopementRisk": false,
+      "bertLevels": [],
       "aggression": [
         "Verbal",
         "Staff Directed"
@@ -482,5 +479,5 @@
   ],
   "activeId": "P-8001 (High Acuity Crisis)",
   "format": "SOAP",
-  "savedAt": "16-Dec-2026 12:13"
+  "savedAt": "16-Dec-2026 12:14"
 }
