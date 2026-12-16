@@ -1,9 +1,123 @@
 {
   "versionMeta": {
-    "version": 1,
+    "version": 2,
     "name": "Baseline Facility Standard",
-    "updatedAt": "Initial",
-    "history": []
+    "updatedAt": "16-Dec-2026 12:07",
+    "history": [
+      {
+        "version": 1,
+        "name": "Baseline Facility Standard",
+        "updatedAt": "Initial",
+        "dictionary": {
+          "headings": {
+            "safety": "Safety Observation Precautions & Frameworks",
+            "suicide": "Suicide Risk Assessment (C-SSRS Screener)",
+            "behavior": "Behavioral Emergencies & Interventions",
+            "mse": "Mental Status Examination (MSE) & Affect",
+            "physical": "Targeted Physical & Somatic Assessment",
+            "sleep": "Sleep Metrics Tracking (Multi-Select)",
+            "milieu": "Milieu Engagement & Indicators",
+            "mdm": "Medical Decision Making (MDM)",
+            "plan": "Individualized Plan Directives",
+            "subjective": "Shift Subjective Observations",
+            "history": "7-Day Patient Shift History Log",
+            "trajectory": "Weekly Behavior Trajectory",
+            "ur": "Utilization Review & Discharge Planning",
+            "signoffs": "Weekly MDT Participant Sign-Offs"
+          },
+          "units": {
+            "600": "600 Unit (Neurodevelopmental)",
+            "700": "700 Unit (Adolescent Female)",
+            "800": "800 Unit (Adolescent Male)",
+            "900": "900 Unit (High Acuity Trauma)"
+          },
+          "programming": {
+            "Full": "Full Programming",
+            "Bldg": "Building Restrictions",
+            "Unit": "Unit Restrictions",
+            "Safety Pod": "Safety Pod Placement",
+            "QR": "Quiet Room Status"
+          },
+          "sleep": {
+            "DFA": "DFA (Difficulty Falling Asleep)",
+            "SCD": "SCD (Sleep Continuity Disturbance)",
+            "EMA": "EMA (Early Morning Awakening)",
+            "nightmares": "Nightmares",
+            "nocturia": "Nocturia"
+          },
+          "observations": {
+            "Unit Precautions": "Unit Precautions",
+            "FID": "FID Observation",
+            "Q15m": "Q15 Min Checks",
+            "LOS": "Line of Sight",
+            "1:1": "1:1 Constant"
+          },
+          "berts": {
+            "De-escalation": "De-escalation",
+            "Seclusion": "Seclusion",
+            "Restraint": "Restraint"
+          },
+          "aggression": {
+            "Verbal": "Verbal Outbursts",
+            "Self-Injurious": "Self-Injurious Behaviors",
+            "Peer Directed": "Peer Directed Aggression",
+            "Staff Directed": "Staff Directed Aggression"
+          },
+          "affects": {
+            "Euthymic": "Euthymic / Calm",
+            "Labile": "Labile / Fluctuating",
+            "Irritable": "Irritable / Triggered",
+            "Anxious": "Anxious / Hypervigilant",
+            "Withdrawn": "Withdrawn / Isolative",
+            "Guarded": "Guarded / Paranoid"
+          }
+        },
+        "planLibrary": [
+          {
+            "label": "Sensory Modulation",
+            "text": "Incorporate post-crisis sensory integration schedules."
+          },
+          {
+            "label": "Motivational Cues",
+            "text": "Utilize motivational interviewing 15 minutes prior to groups."
+          },
+          {
+            "label": "Safety Plan Review",
+            "text": "Review personalized safety plan and coping triggers with primary therapist."
+          },
+          {
+            "label": "Med Titration Eval",
+            "text": "Evaluate psychotropic efficacy, side effects, and PRN utilization."
+          },
+          {
+            "label": "DCS / Family Coord",
+            "text": "Coordinate collateral update with DCS caseworker / legal guardian."
+          }
+        ],
+        "layoutOrder": {
+          "daily": [
+            "tracks",
+            "safety",
+            "suicide",
+            "behavior",
+            "mse",
+            "physical",
+            "sleep",
+            "milieu",
+            "mdm",
+            "plan",
+            "subjective"
+          ],
+          "weekly": [
+            "history",
+            "admin",
+            "trajectory",
+            "ur",
+            "signoffs"
+          ]
+        }
+      }
+    ]
   },
   "layoutOrder": {
     "daily": [
