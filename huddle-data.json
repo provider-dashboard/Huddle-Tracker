@@ -236,7 +236,7 @@
       "legalStatus": "Emergency Hold",
       "activeTrack": "Acuity",
       "observation": "1:1",
-      "programmingStatus": "QR",
+      "programmingStatus": "Unit",
       "cssrs": {
         "q1": true,
         "q2": true,
@@ -258,8 +258,8 @@
         "Verbal",
         "Staff Directed"
       ],
-      "groupAtt": "Full",
-      "hygiene": "Independent",
+      "groupAtt": "Partial",
+      "hygiene": "Refused",
       "diet": "Poor",
       "meds": "Required PRN",
       "affect": "Irritable",
