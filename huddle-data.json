@@ -2,7 +2,7 @@
   "versionMeta": {
     "version": 2,
     "name": "Baseline Facility Standard",
-    "updatedAt": "16-Dec-2026 12:07",
+    "updatedAt": "16-Dec-2026 12:13",
     "history": [
       {
         "version": 1,
@@ -236,7 +236,7 @@
       "legalStatus": "Emergency Hold",
       "activeTrack": "Acuity",
       "observation": "1:1",
-      "programmingStatus": "Unit",
+      "programmingStatus": "QR",
       "cssrs": {
         "q1": true,
         "q2": true,
@@ -258,7 +258,7 @@
         "Verbal",
         "Staff Directed"
       ],
-      "groupAtt": "Partial",
+      "groupAtt": "Refused",
       "hygiene": "Refused",
       "diet": "Poor",
       "meds": "Required PRN",
@@ -286,7 +286,7 @@
         "collateralReview"
       ],
       "shiftHistory": [],
-      "updatedAt": "16-Dec-2026 12:08",
+      "updatedAt": "16-Dec-2026 12:13",
       "narrative": "Resident was physically combative during morning scheduling changes, requiring safety containments.",
       "customPlan": "Incorporate post-crisis sensory integration schedules.",
       "noteObservation": "Enforced constant 1:1 watch due to severe behavioral distress and self-harm vulnerability.",
@@ -347,7 +347,7 @@
         "socialDeterminants"
       ],
       "shiftHistory": [],
-      "updatedAt": "16-Dec-2026 08:22",
+      "updatedAt": "16-Dec-2026 12:13",
       "narrative": "Isolating in room and missed structural processing blocks, responsive to brief cues.",
       "customPlan": "Utilize motivational interviewing frameworks 15 minutes before scheduled therapeutic tracks.",
       "noteObservation": "Maintained safely on standard programmatic check frequency intervals.",
@@ -404,7 +404,7 @@
         "medMgmt"
       ],
       "shiftHistory": [],
-      "updatedAt": "16-Dec-2026 08:22",
+      "updatedAt": "16-Dec-2026 12:13",
       "narrative": "Transitioned safely to unrestrictive observation lanes, demonstrating excellent compliance.",
       "customPlan": "Support progressive milestones via standard unit tracking levels to prepare for discharge.",
       "noteObservation": "Removed from initial intake boundaries and moved smoothly to procedural status loops.",
@@ -468,7 +468,7 @@
         "socialDeterminants"
       ],
       "shiftHistory": [],
-      "updatedAt": "16-Dec-2026 08:22",
+      "updatedAt": "16-Dec-2026 12:13",
       "narrative": "New admission arrival placed on unit precautions per initial safety intake framework.",
       "customPlan": "Incorporate visual schedule items inside bedroom workspace to minimize transition anxiety.",
       "noteObservation": "Maintained within admission baseline parameters to observe milieu adaptation patterns.",
@@ -482,5 +482,5 @@
   ],
   "activeId": "P-8001 (High Acuity Crisis)",
   "format": "SOAP",
-  "savedAt": "16-Dec-2026 12:08"
+  "savedAt": "16-Dec-2026 12:13"
 }
